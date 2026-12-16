@@ -1,28 +1,88 @@
-const parts=[...document.querySelectorAll('#intro,#toolbox,.feature-section')].map(e=>[e.querySelector('h2').innerText,e.querySelector('p').textContent,e.querySelector('a')?.href])
-document.querySelectorAll('link[rel=stylesheet]').forEach(e=>e.remove())
-const picker=document.querySelector('dialog');document.body.innerHTML=`<style>
-body{margin:0;background:#151514;color:#f7f5ee;font:18px Arial}header{position:fixed;top:0;left:0;right:0;padding:24px 6%;display:flex;gap:24px;align-items:center;background:#151514;z-index:2}a{color:inherit;text-decoration:none}header a:first-child{margin-right:auto;font:bold italic 30px Arial}b{color:#ff526c}canvas{position:fixed;right:0;top:11%;width:56%;height:82%;pointer-events:none}section{box-sizing:border-box;height:100svh;padding:0 5vw;display:flex;flex-direction:column;justify-content:center;align-items:start;width:52%}h2{font-size:6.7vw;letter-spacing:-.065em;line-height:.97;margin:0;white-space:pre-line}p{max-width:380px;line-height:1.45;color:#bbb}section a{border:1px solid #888;padding:14px;border-radius:9px;font:14px monospace}i{position:fixed;bottom:0;height:4px;background:#ff526c} @media(max-width:720px){canvas{width:100%;top:10%;height:42%}section{width:100%;padding-top:42svh}h2{font-size:10vw}p{font-size:16px}}
-</style><header><a href="#">phát<b>.</b>study</a><a href="#courses">Môn học</a><a href="https://github.com/PhatNT2k5/Study-Hub">GitHub</a></header><canvas></canvas>`+parts.map(([h,p,url],k)=>`<section id="s${k}"><h2>${h}</h2><p>${p}</p><a href="${k===1?"#courses":k?url||'https://github.com/PhatNT2k5/Study-Hub':'#s1'}">${k?k===1?"Chọn môn ↗":"Mở môn ↗":'Khám phá ↓'}</a></section>`).join('')+'<i></i>'
-document.body.append(picker);const {engineGeometry}=await import('./assets/js/chunks/chunk-72VQLDH6.js')
-const c=document.querySelector('canvas'),ctx=c.getContext('2d'),points=[],colors=['#ff5372','#ffac59','#f9efac','#83edb8','#83c9ff','#e3aaff']
-for(const [k,g] of Object.values(await engineGeometry).entries()){
- const a=g.attributes.position
- for(let j=0;j<a.count;j+=Math.ceil(a.count/1300))points.push([a.getX(j),a.getY(j),a.getZ(j)+(k%6-2.5)*.66,k])
+// CPU rasterizer for browsers without WebGL 2. Shares the engine scene graph.
+export class Surface {
+  domElement=document.createElement('canvas')
+  setSize(w,h){
+    const s=Math.min(1.5,1100/Math.max(w,h))
+    this.domElement.width=Math.max(1,Math.round(w*s))
+    this.domElement.height=Math.max(1,Math.round(h*s))
+    Object.assign(this.domElement.style,{width:w+'px',height:h+'px'})
+  }
 }
-let mid=[],size=0
-for(let j=0;j<3;j++){let v=points.map(p=>p[j]),l=Math.min(...v),r=Math.max(...v);mid.push((l+r)/2);size=Math.max(size,r-l)}
-for(let p of points)for(let j=0;j<3;j++)p[j]=(p[j]-mid[j])/size
-function draw(t){
- let w=c.width=c.clientWidth*1.5,h=c.height=c.clientHeight*1.5,s=Math.min(w,h)*.78,u=scrollY/innerHeight,a=.45+u*1.35+.16*Math.sin(t/1500),b=.32+.24*Math.sin(u*2),f=.28*Math.sin(u*Math.PI)**2
- document.querySelector('i').style.width=u/(parts.length-1)*100+'%'
- let last=-1
- for(let [x,y,z,k] of points){
- if(last!==k){ctx.fillStyle=colors[k%6];last=k}
- z+=f*Math.sin(k*17)
- let X=x*Math.cos(a)+z*Math.sin(a),Z=z*Math.cos(a)-x*Math.sin(a),Y=y*Math.cos(b)-Z*Math.sin(b)
- let d=Math.max(.8,2.2+Z*2)
- ctx.fillRect(w/2+s*X,h/2-s*Y,d,d)
- }
- requestAnimationFrame(draw)
+export class Software {
+  constructor(view,engine){
+    this.view=view
+    this.composer={passes:[],addPass(){}}
+    this.outlinePass={fullscreenMaterial:{uniforms:{backgroundColor:{value:view.scene.background}}}}
+    this.engine=engine
+    this.canvas=view.renderer.domElement
+    this.ctx=this.canvas.getContext('2d')
+    this.matrix=view.camera.projectionMatrix.clone()
+    this.mvp=this.matrix.clone()
+    this.vertices=new Float32Array(0)
+  }
+  setDrawArea(){}
+  updateDimensions(){}
+  render(){
+    const {scene,camera}=this.view,{width:w,height:h}=this.canvas
+    if(!this.engine.geometries)return
+    if(this.img?.width!==w||this.img.height!==h){
+      this.img=this.ctx.createImageData(w,h)
+      this.frame=new Uint32Array(this.img.data.buffer)
+      this.depth=new Float32Array(w*h)
+    }
+    this.frame.fill(0)
+    this.depth.fill(2)
+    camera.updateMatrixWorld()
+    this.matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+    for(const [obj,key] of this.engine.parts){
+      let p=obj
+      while(p&&p.visible&&p!==scene)p=p.parent
+      if(p!==scene)continue
+      const g=this.engine.geometries[key]
+      if(!g)continue
+      const m=this.mvp.multiplyMatrices(this.matrix,obj.matrixWorld).elements
+      const xyz=g.attributes.position.array,colors=g.attributes.color.array,idx=g.index.array
+      if(this.vertices.length<xyz.length)this.vertices=new Float32Array(xyz.length)
+      const v=this.vertices
+      let left=w,right=0,top=h,bottom=0
+      for(let i=0;i<xyz.length;i+=3){
+        const x=xyz[i],y=xyz[i+1],z=xyz[i+2],d=m[3]*x+m[7]*y+m[11]*z+m[15]
+        const X=v[i]=(1+(m[0]*x+m[4]*y+m[8]*z+m[12])/d)*w*.5
+        const Y=v[i+1]=(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/d)*h*.5
+        v[i+2]=d>0?(m[2]*x+m[6]*y+m[10]*z+m[14])/d:3
+        left=Math.min(left,X);right=Math.max(right,X);top=Math.min(top,Y);bottom=Math.max(bottom,Y)
+      }
+      if(right<=left||bottom<=top)continue
+      const n=g.attributes.normal.array,M=obj.matrixWorld.elements
+      const inv=1/(Math.hypot(M[0],M[1],M[2])||1)
+      for(let i=0;i<idx.length;i+=3){
+        let a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3
+        if(v[a+2]>1||v[b+2]>1||v[c+2]>1)continue
+        const dx=v[b]-v[a],dy=v[b+1]-v[a+1],ex=v[c]-v[a],ey=v[c+1]-v[a+1]
+        const area=dx*ey-dy*ex
+        if(area>=-.002)continue
+        const dz=((v[b+2]-v[a+2])*ey-(v[c+2]-v[a+2])*dy)/area
+        const nx=n[a],ny=n[a+1],nz=n[a+2]
+        const light=((M[1]*nx+M[5]*ny+M[9]*nz)*.75+(M[2]*nx+M[6]*ny+M[10]*nz)*.56-(M[0]*nx+M[4]*ny+M[8]*nz)*.34)*inv
+        const l=80+163*Math.max(0,light),spec=light>.94?24:0
+        const color=0xff000000|(colors[a]*l+spec)|((colors[a+1]*l+spec)<<8)|((colors[a+2]*l+spec)<<16)
+        if(v[a+1]>v[b+1]){let t=a;a=b;b=t}
+        if(v[b+1]>v[c+1]){let t=b;b=c;c=t}
+        if(v[a+1]>v[b+1]){let t=a;a=b;b=t}
+        const end=Math.min(h,Math.ceil(v[c+1]))
+        for(let y=Math.max(0,Math.ceil(v[a+1]));y<end;y++){
+          const u=(y-v[a+1])/(v[c+1]-v[a+1])
+          const X=v[a]+u*(v[c]-v[a]),Z=v[a+2]+u*(v[c+2]-v[a+2])
+          const j=y<v[b+1]?a:b,k=j===a?b:c
+          const Y=v[j]+(y-v[j+1])*(v[k]-v[j])/(v[k+1]-v[j+1])
+          const start=Math.max(0,Math.ceil(Math.min(X,Y))),stop=Math.min(w,Math.ceil(Math.max(X,Y)))
+          let z=Z+(start-X)*dz
+          for(let x=start,t=y*w+x;x<stop;x++,t++,z+=dz){
+            if(z<this.depth[t]){this.depth[t]=z;this.frame[t]=color}
+          }
+        }
+      }
+    }
+    this.ctx.putImageData(this.img,0,0)
+  }
 }
-requestAnimationFrame(draw)
