@@ -57,10 +57,19 @@ body.light small,body.light .rail a.active{color:#63361a}body.light small:before
 @keyframes enter{from{opacity:0;transform:translateY(36px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @media(prefers-reduced-motion:no-preference){.copy>*{animation:enter .8s backwards cubic-bezier(.2,.7,.2,1)}.copy p{animation-delay:.14s}.copy .actions{animation-delay:.28s}.rail a{animation:enter .7s backwards}}
 .rail a:hover b,.rail a.active b{width:22px}
+h1{font-size:min(6.65vw,11vh)}h1 span{white-space:nowrap}
+.copy>*{animation:none}
+#top h1 span{display:inline-block}
+@media(prefers-reduced-motion:no-preference){
+#top h1 span,#top p,#top .actions{animation:enter 956ms cubic-bezier(.1,.5,.3,1) backwards}
+#top h1 span:nth-child(3){animation-delay:57ms}#top p{animation-delay:114ms}#top .actions{animation-delay:171ms}
+}
+.rail b{width:5px}.rail a{gap:8px}.rail a:not(.active):not(:hover){color:var(--muted)}
+@media(max-width:760px){h1{font-size:10.5vw}h1 br:first-of-type{display:block}}
 </style>
 <header><a class="brand" href="#top">phát<span>study</span><i></i></a><nav><button id="openSearch">Môn học ⌕</button><a href="https://github.com/PhatNT2k5" target="_blank" rel="noopener">GitHub ↗</a><a class="btn" href="#VNR202">Bắt đầu ↓</a></nav></header>
 <canvas aria-hidden="true"></canvas>
-<main><section id="top"><div class="copy"><h1>Kho <br>ôn tập<br>của Phát.</h1><p>Sáu môn học tại FPT, từ lý thuyết đến luyện đề. Chọn môn để bắt đầu ôn thi.</p><div class="actions"><button class="btn primary" onclick="openMenu()">Chọn môn &nbsp; ⌕</button><a class="btn" href="#VNR202">Khám phá ↓</a></div></div></section></main>
+<main><section id="top"><div class="copy"><h1>Kho <br>ôn tập<br>của Phát.</h1><p>Sáu môn học tại FPT, từ lý thuyết đến luyện đề. Chọn môn để bắt đầu ôn thi.</p><div class="actions"><button class="btn primary" onclick="openMenu()">Chọn môn &nbsp; ⌕</button><a class="btn" href="#toolbox">Khám phá ↓</a></div></div></section></main>
 <aside class="rail" aria-label="Chuyển môn"></aside>
 <footer><div><span id="number">00</span><div class="track"><div></div></div>06</div><a id="next" href="#VNR202">Cuộn xuống ↓</a></footer>
 <dialog><div class="bar"><input aria-label="Tìm môn" placeholder="Tìm mã môn hoặc nội dung…" autofocus><button aria-label="Đóng" onclick="this.closest('dialog').close()">✕</button></div><div id="results"></div></dialog>
@@ -82,11 +91,16 @@ const notes=[
 'Học tăng cường. Xem bài giảng theo chương với phụ đề tiếng Việt và luyện trắc nghiệm.',
 'Luyện 235 câu hỏi, làm lại đề FE và thử sức với bài thi có giới hạn thời gian.'
 ]
+function panel(id,title,desc,buttons){
+ $('main').insertAdjacentHTML('beforeend',`<section id="${id}"><div class="copy"><h2>${title}</h2><p>${desc}</p><div class="actions">${buttons}</div></div></section>`)
+}
+panel('toolbox','Từng môn.<br>Từng phần.','Chọn mã môn ở cạnh màn hình để xem cách ôn, hoặc tìm nhanh bằng phím /.','<button class="btn primary" onclick="openMenu()">Tìm môn ⌕</button><a class="btn" href="#VNR202">Tiếp tục ↓</a>')
 courses.forEach(([code,title,url,color],i)=>{
- const next=courses[i+1]?.[0]
+ const next=courses[i+1]?.[0]||'finish'
  $('main').insertAdjacentHTML('beforeend',`<section id="${code}" style="--accent:${color}"><div class="copy"><small>Môn 0${i+1} / 06</small><h2>${code}</h2><p>${notes[i]}</p><div class="actions"><a class="btn primary" ${attr(i)}>Vào ôn tập ↗</a><a class="btn" href="#${next||'top'}">${next?'Môn tiếp ↓':'Đầu trang ↑'}</a></div></div></section>`)
  $('.rail').insertAdjacentHTML('beforeend',`<a style="--c:${color}" href="#${code}">${code}<b></b></a>`)
 })
+panel('finish','Đến lượt<br>bạn rồi.','Chọn một môn và bắt đầu với vài câu hỏi đầu tiên.','<button class="btn primary" onclick="openMenu()">Mở kho đề ↗</button><a class="btn" href="#top">Đầu trang ↑</a>')
 const d=$('dialog'),input=$('input'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
 input.oninput=()=>$('#results').innerHTML=rows.filter((_,i)=>norm(courses[i].slice(0,2).join(' ')).includes(norm(input.value.trim()))).join('')||'<p>Không tìm thấy môn phù hợp.</p>'
 $('#openSearch').onclick=()=>{input.value='';input.oninput();d.showModal();input.focus()}
@@ -177,6 +191,79 @@ function rotor(i,y,focus){
 const stage=document.createElement('canvas')
 canvas.before(stage)
 let draw3D,progress=0,px=0,py=0
+// Motion cues adapted from the Anime.js home sequence.
+// The local model is Y-up, so the front-facing lens corresponds to a 90 degree pitch.
+const pose={rotateX:16.402456,rotateY:0,z:55,dock:0,spread:0}
+let sequence
+import('https://cdn.jsdelivr.net/npm/animejs@4.2.2/+esm').then(({createTimeline,cubicBezier})=>{
+ sequence=createTimeline({autoplay:false,defaults:{ease:'inOut(3)'}})
+ .label('HEADING',0)
+ .add(pose,{id:'Heading engine turn',z:{to:15,ease:'out(2)'},rotateX:{to:90,ease:'out(2)'},rotateY:{to:-135,ease:'inOut(2)'},duration:1000},'HEADING')
+ .add(pose,{dock:1,duration:825,ease:cubicBezier(.6,0,.2,1)},120)
+ .label('TOOLBOX',1100)
+ .add(pose,{id:'Toolbox engine turn',z:{to:55,delay:400,duration:600},rotateX:{to:0,duration:800,ease:cubicBezier(.2,0,.2,1)},rotateY:{to:-360,ease:'inOut(2)'},duration:1000},'TOOLBOX')
+ .add(pose,{dock:0,duration:825,ease:cubicBezier(.8,0,.4,1)},1300)
+ .label('MODULES',7200)
+ .add(pose,{rotateX:45,z:-15,duration:1000},'MODULES')
+ .add(pose,{rotateY:-720,z:57,rotateX:0,spread:1,duration:1625},8200)
+}).catch(()=>sequence=null)
+const face=document.createElement('canvas'),pen=face.getContext('2d')
+face.width=face.height=880
+const palette=courses.map(c=>c[3])
+function dial(t,k){
+ const c=pen,accent=palette[Math.max(k-1,0)],pi=Math.PI
+ c.setTransform(2,0,0,2,440,440)
+ c.fillStyle='#101111';c.fillRect(-220,-220,440,440)
+ function arc(r,a,b,color,w=1){c.beginPath();c.arc(0,0,r,a,b);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+ function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=color;c.fill()}
+ function line(x,y,X,Y,color,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+ for(let j=0;j<144;j++){
+  const a=j*tau/144,r=j%6?199:190
+  line(r*cos(a),r*sin(a),205*cos(a),205*sin(a),j%6?'#81817b':'white',j%6?1:2)
+ }
+ for(let j=0;j<6;j++){
+  let a=j*tau/6+t*.24
+  arc(181,a,a+.99,k&&j!==k-1?'#383937':palette[j],5)
+ }
+ arc(161,0,tau,'#383936')
+ c.save();c.beginPath();c.arc(0,0,156,0,tau);c.clip()
+ for(let x=-150;x<=150;x+=15)for(let y=-150;y<=150;y+=15)dot(x,y,1,'#353635')
+ if(k===0){
+  for(let j=5;j>=0;j--){
+   let a=t*1.6+j*.46
+   c.beginPath()
+   for(let x=-158;x<=158;x+=2){
+    let y=sin(x/43+a)*78*cos(x/113)+sin(x/26-t)*20
+    c.lineTo(x,y)
+    if(x===0)dotMarker[j]=y
+   }
+   c.strokeStyle=palette[j];c.lineWidth=2.6;c.stroke()
+   dot(0,dotMarker[j],5,palette[j])
+  }
+ }else if(k===1){
+  for(let j=0;j<60;j++){let a=j*tau/60,r=116-24*Math.exp(-10*(1-cos(a-t*2)))
+   line(r*cos(a),r*sin(a),130*cos(a),130*sin(a),j%5?'#fff':accent,3)}
+  for(let a of [t*2,t/3])line(0,0,99*cos(a),99*sin(a),accent,4)
+  dot(0,0,8,'white')
+ }else if(k===2){
+  for(let j=0;j<144;j++){let a=j*2.4+t*.35,r=Math.sqrt(j)*11;dot(r*cos(a),r*sin(a),4+3*sin(r/21-t*3),j%3?accent:'#ffdf89')}
+ }else if(k===3){
+  for(let j=0;j<17;j++){let x=j*16-128,h=(70+49*sin(t*2+j*.5))*(1-Math.abs(x)/180);line(x,-h,x,h,j%3?accent:'#fff',10)}
+ }else if(k===4){
+  for(let x=-9;x<=9;x++)for(let y=-9;y<=9;y++){let r=Math.hypot(x,y),l=7+6*sin(r-t*4);c.fillStyle=r%3<1?'#eee':accent;c.fillRect(x*15-l/2,y*15-l/2,l,l)}
+ }else if(k===5){
+  for(let j=0;j<5;j++)for(let q=-2;q<3;q++){
+   const x=(j-2)*57,y=q*40+sin(t*2+j+q)*15
+   if(j<4)for(let n=-2;n<3;n++)line(x,y,x+57,n*40+sin(t*2+j+1+n)*15,'#38dedf45')
+   dot(x,y,5+3*sin(t*3-j),accent)
+  }
+ }else{
+  for(let j=0;j<9;j++){c.rotate(.34+sin(t)*.15);let r=130-j*12;c.strokeStyle=j%2?accent:'#fff';c.lineWidth=2;c.strokeRect(-r,-r,r*2,r*2)}
+ }
+ c.restore()
+}
+const dotMarker=[]
+
 async function init(){
  const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js')
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,100),rig=new T.Group()
@@ -192,12 +279,12 @@ async function init(){
  function part(parent,geo,mat,x,y,z,outline=true){
   const obj=new T.Mesh(geo,mat);obj.position.set(x,y,z);parent.add(obj)
   if(outline)obj.add(new T.LineSegments(new T.EdgesGeometry(geo,21),edge))
-  surfaces.push(obj);return obj
+  obj.userData.layer=layers.length-1;surfaces.push(obj);return obj
  }
  const layers=[],keys=[],cores=[]
  function collar(group,r,h,y,mat,segments=32){
   const profile=[[r*.69,0],[r*.94,0],[r,.03],[r,h-.03],[r*.94,h],[r*.69,h],[r*.69,0]].map(([x,z])=>new T.Vector2(x,z))
-  return part(group,new T.LatheGeometry(profile,segments),mat,0,y,0)
+  return part(group,new T.LatheGeometry(profile,renderer?segments:20),mat,0,y,0)
  }
  for(let i=0;i<6;i++){
   const group=new T.Group();layers.push(group);rig.add(group)
@@ -207,7 +294,7 @@ async function init(){
   collar(group,r*.93,.08,-.16,accent)
   collar(group,r*.78,.34,-.08,graphite,16)
   collar(group,r,.1,.23,shell)
-  const n=[24,10,16,12,20,8][i]
+  const n=(renderer?[24,10,16,12,20,8]:[16,8,10,8,10,8])[i]
   for(let j=0;j<n;j++){
    const a=tau*j/n
    const holder=new T.Group();group.add(holder);holder.rotation.y=a
@@ -225,6 +312,9 @@ async function init(){
   const leaf=part(h,new T.BoxGeometry(.225,.045,.42),shell,0,.47,.57)
   leaf.rotation.y=.6;leaf.rotation.z=.16
  }
+ const texture=new T.CanvasTexture(face);texture.colorSpace=T.SRGBColorSpace;texture.generateMipmaps=false;texture.minFilter=T.LinearFilter
+ const lens=new T.Mesh(new T.CircleGeometry(.96,96),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
+ rig.add(lens)
  const lamp=new T.DirectionalLight(0xffeee2,3);lamp.position.set(3,7,5)
  const rim=new T.DirectionalLight(0xb0caff,4);rim.position.set(-4,1,-2)
  scene.add(lamp,rim,new T.HemisphereLight(0xffffff,0x999999,1.9))
@@ -235,8 +325,8 @@ async function init(){
  function software(){
   scene.updateMatrixWorld();cam.updateMatrixWorld();vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
   ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,W,H)
-  let faces=[]
-  for(const obj of surfaces){
+  let faces=[];for(const obj of surfaces){const m=obj.material;if(!m.userData.css||m===shell)m.userData.css="#"+m.color.getHexString()}
+  for(const obj of surfaces){if(obj.userData.layer>1&&rig.rotation.x>1.32)continue;
    const geo=obj.geometry,pos=geo.attributes.position,idx=geo.index?.array,pts=[]
    matrix.multiplyMatrices(vp,obj.matrixWorld)
    for(let i=0;i<pos.count;i++){
@@ -252,13 +342,13 @@ async function init(){
   faces.sort((a,b)=>b[3]-a[3])
   for(let [a,b,c,z,m] of faces){
    ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.closePath()
-   ctx.fillStyle='#'+m.color.getHexString();ctx.fill()
+   ctx.fillStyle=m.userData.css;ctx.fill()
    ctx.beginPath();ctx.moveTo(...b);ctx.lineTo(...a);ctx.lineTo(...c);ctx.strokeStyle=m===shell?'#90918d':ctx.fillStyle;ctx.lineWidth=.65;ctx.stroke()
   }
  }
  let then=-100,startTime=performance.now()/1000
  draw3D=(p,t,light)=>{
-  if(!renderer&&t-then<40&&!reduced.matches)return
+  
   then=t
   if(oldW!==W||oldH!==H){
    oldW=W;oldH=H;stage.width=W*D;stage.height=H*D
@@ -266,57 +356,89 @@ async function init(){
    cam.aspect=W/H;cam.setViewOffset(W,H,-W*(mobile?-.05:.18),-H*(mobile?.20:0),W,H)
    cam.updateProjectionMatrix()
   }
-  const u=Math.max(0,p-1),open=smooth(p),burst=sin(p*Math.PI)**2,time=reduced.matches?0:t/1000
-  const intro=reduced.matches?1:smooth((time-startTime)/1.65)
-  const size=Math.min(mobile?.49:.93,W/H*(mobile?.87:.62))
-  rig.scale.setScalar(size*(.86+.14*intro+.08*open))
+  const time=reduced.matches?0:t/1000
+  const intro=reduced.matches?1:smooth((time-startTime)/2.9)
+  const head=smooth(p),back=smooth(p-1),end=smooth(p-7)
+  if(sequence)sequence.seek(p<=1?p*1100:p<=2?1100+(p-1)*1025:p<=7?2125+(p-2)*1015:7200+(p-7)*2625)
+  else Object.assign(pose,{rotateX:16.4+73.6*head-90*back+45*sin(end*Math.PI),rotateY:-135*head-225*back-360*end,dock:head-back,z:55-40*(head-back),spread:end})
+  const dock=pose.dock,phase=p>2&&p<7?sin(p*Math.PI)**2:0
+  const pitch=1.46-pose.rotateX*.012-.54*phase-.055*cos(time*.83)+py*.19
+  const roll=.68*dock+.12*sin(time*.6)+px*.3
+  const size=Math.min(mobile?.54:1.02,W/H*(mobile?.86:.69))
+  rig.scale.setScalar(size*(1.24+(pose.z-55)*.013+.16*phase+.55*(1-intro)))
   rig.rotation.order='ZXY'
-  rig.rotation.set(.57+.12*sin(time*.64)+py*.24+.39*open+.26*sin(u*2),p*1.36+px*.55+time*.13,(1-open)*.71+.48*sin(u*1.8)*open+.045*cos(time*.7))
-  rig.position.y=.08*sin(time*1.4)
-  shell.color.set(light?0xc7c5bc:0x323337);edge.color.set(light?0x292825:0xbcbdb7)
+  rig.rotation.set(pitch,pose.rotateY*Math.PI/180+phase*1.32,roll)
+  rig.position.y=-Math.cos(pitch)*1.86*rig.scale.x*(1-dock)+.065*sin(time*1.6)
+  shell.color.set(light?0xbdbab0:0x303133);edge.color.set(light?0x292825:0xbcbdb7)
   layers.forEach((group,i)=>{
-   const delta=u-i,f=open*smooth(1-Math.abs(delta))
-   group.position.y=(2.5-i)*(.75+(1-intro)*1.65)+open*((u-2.5)*.75+delta*.56+Math.tanh(delta)*1.37)+burst*(2.5-i)*.35
+   const off=(1-intro)*(i+1)*.5
+   group.position.y=(2.5-i)*(.73+dock*.55+phase*.15)-off
    group.rotation.y=(i%2?1:-1)*(time*(.22+i*.027)+p*1.2+(1-intro)*3)
-   group.rotation.z=.38*burst*sin(i*2)+.13*f*cos(time)
-   group.scale.setScalar(1+.18*f)
+   group.position.x=pose.spread*(i%2?1:-1)*.16
    cores[i].rotation.y=time*1.3
-   cores[i].position.y=.18+.33*f+.08*sin(time*2+i)
   })
   for(const {block,i,j,n,r} of keys){
-   const f=open*smooth(1-Math.abs(u-i)),wave=.5+.5*sin(time*3+j*tau/n*2)
-   block.position.z=r*.88+f*(.18+.31*wave)+(1-intro)*.8+.09*burst
-   block.rotation.x=f*.45*wave
+   const wave=.5+.5*sin(time*3+j*tau/n*2)
+   block.position.z=r*.88+(dock+phase)*(.08+.28*wave)+(1-intro)*.7
+   block.rotation.x=(dock+phase)*.4*wave
   }
-  if(renderer)renderer.render(scene,cam);else software()
-  canvas.style.display='none'
+  lens.position.y=layers[0].position.y+.52
+  lens.rotation.order='YXZ';lens.rotation.set(-Math.PI/2,-rig.rotation.y,0)
+  dial(time,Math.max(0,Math.min(6,Math.round(p)-1)))
+  texture.needsUpdate=true
+  if(renderer)renderer.render(scene,cam);else{
+   software()
+   const project=(x,y)=>new T.Vector3(x,y,0).applyMatrix4(lens.matrixWorld).project(cam)
+   const o=project(0,0),a=project(1,0),b=project(0,-1),s=.96/880
+   ctx.save();ctx.transform((a.x-o.x)*W*s,(o.y-a.y)*H*s,(b.x-o.x)*W*s,(o.y-b.y)*H*s,(1+o.x)*W/2,(1-o.y)*H/2)
+   ctx.beginPath();ctx.arc(0,0,440,0,tau);ctx.clip();ctx.drawImage(face,-440,-440);ctx.restore()
+  }
+  canvas.style.display='block'
+  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H)
+  if(dock>.3&&!mobile){
+   const targets=rail.map(e=>e.getBoundingClientRect())
+   g.globalAlpha=smooth((dock-.3)/.7)
+   layers.forEach((layer,i)=>{
+    const v=new T.Vector3(.64,0,0).applyAxisAngle(new T.Vector3(0,1,0),-layer.rotation.y-rig.rotation.y).applyMatrix4(layer.matrixWorld).project(cam)
+    const x=(1+v.x)*W/2,y=(1-v.y)*H/2,r=targets[i],ex=r.left-12,ey=r.top+r.height/2
+    const elbow=Math.min(Math.abs(ey-y),Math.max(0,(ex-x)*.65))
+    path([[x,y],[x+elbow,ey],[ex,ey]],null,light?'#494841':'#ccc',.9)
+    g.fillStyle=palette[i];g.fillRect(x-3,y-3,6,6)
+   })
+   g.globalAlpha=1
+  }
  }
  if(reduced.matches)render(0)
 }
 init().catch(console.error)
+sections.forEach((s,i)=>{
+ const title=s.querySelector('h1,h2')
+ if(i===0) title.innerHTML='<span>Kho ôn tập</span><br><span>của Phát.</span>'
+})
+
 
 let previous=0
 function render(t){
- if(t-previous<14&&!reduced.matches){requestAnimationFrame(render);return}
+ if(t-previous<5&&!reduced.matches){requestAnimationFrame(render);return}
  const dt=Math.min(70,t-previous);previous=t
  const tops=sections.map(e=>e.getBoundingClientRect().top/H)
  let p=tops.reduce((v,z,i)=>i?v+clamp(1-z/(i===1?1:1.15)):0,0)
  const ease=reduced.matches?1:1-Math.exp(-dt/105)
  progress+=(p-progress)*ease;p=progress;px+=(mx-px)*ease;py+=(my-py)*ease
- let active=Math.round(p),light=active===2||active===5
+ let active=Math.round(p),light=active===1||active===8
  if(last!==active){
   last=active;document.body.classList.toggle('light',light)
-  rail.forEach((e,i)=>{e.classList.toggle('active',i===active-1);e.style.setProperty('--c',courses[i][3])})
-  $('#number').textContent='0'+active
-  $('#next').href='#'+(courses[active]?.[0]||'top')
-  $('#next').textContent=active===6?'Đầu trang ↑':'Cuộn xuống ↓'
+  rail.forEach((e,i)=>{e.classList.toggle('active',i===active-2);e.style.setProperty('--c',courses[i][3])})
+  $('#number').textContent='0'+Math.max(0,Math.min(6,active-1))
+  $('#next').href='#'+(sections[active+1]?.id||'top')
+  $('#next').textContent=active===8?'Đầu trang ↑':'Cuộn xuống ↓'
  }
- $('.track div').style.transform='scaleX('+p/6+')';$('.track div').style.width='100%'
+ $('.track div').style.transform='scaleX('+p/8+')';$('.track div').style.width='100%'
  sections.forEach((s,i)=>{
   let a=Math.abs(i-p)
-  s.firstChild.style.opacity=1-smooth((a-.25)/.51)
+  s.firstChild.style.opacity=1-smooth((a-.13)/.45)
   if(s.firstChild.inert!==(i!==active))s.firstChild.inert=i!==active;s.firstChild.style.visibility=a>.76?'hidden':'visible'
-  let cut=smooth((a-.25)/.5)*100
+  let cut=smooth((a-.1)/.5)*100
   s.firstChild.style.clipPath=p>i?'inset(0 0 '+cut+'% 0)':'inset('+cut+'% 0 0 0)'
   s.firstChild.style.transform="translateY("+((p>i?-1:1)*smooth(a)*22-Math.max(0,tops[i])*100+(i===0?Math.max(0,-tops[i])*100:Math.max(0,-tops[i]-.15)*100))+"vh)"
  })
