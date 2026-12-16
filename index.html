@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phát Study — Ôn thi FPT</title>
+<style>
+*{box-sizing:border-box;overflow-anchor:none}
+:root{--bg:#181816;--ink:#f6f5ef;--line:#ffffff38;--muted:#b6b5b0;--pad:5.4vw}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px Arial,sans-serif;transition:background .45s,color .45s}
+body.light{--bg:#eeeae0;--ink:#1c1c19;--line:#0004;--muted:#545450}
+a,button{cursor:pointer;text-decoration:none;color:inherit}button,input{border:0;background:none;font:inherit;color:inherit}
+header,nav,.bar,.row,.actions,.btn,footer{display:flex;align-items:center;gap:18px}
+header,.bar,footer{justify-content:space-between}
+header{position:fixed;inset:0 0 auto;z-index:5;height:86px;padding:0 var(--pad);background:linear-gradient(var(--bg),transparent)}
+.brand{font-size:32px;letter-spacing:-2px;font-weight:1000;transform:skew(-13deg) scaleX(1.16);transform-origin:left}
+.brand span{font-weight:400;color:transparent;-webkit-text-stroke:1px var(--ink)}
+.brand i{display:inline-block;width:6px;height:6px;background:#ff504a;vertical-align:top;margin:5px}
+nav,small,.btn,.rail,.count,footer{font:600 12px 'Courier New',monospace;text-transform:uppercase;letter-spacing:.04em}
+nav{gap:32px}nav a:hover,nav button:hover,footer a:hover{color:#ff514b}
+.btn{justify-content:center;gap:14px;padding:16px 20px;border:1px solid var(--line);border-radius:7px;transition:.2s}
+.btn:hover{border-color:currentColor;transform:translateY(-2px)}
+.btn.primary{background:var(--accent,#ff514b);color:#141412;border-color:transparent}
+nav .btn{padding:11px 16px}
+canvas{mask-image:linear-gradient(90deg,transparent 41%,black 49%);position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+section{height:115svh;position:relative;pointer-events:none}
+section:first-child{height:100svh}
+.copy{position:sticky;top:0;height:100svh;display:flex;justify-content:center;flex-direction:column;align-items:start;margin-left:var(--pad);width:40vw;will-change:transform,opacity}
+h1,h2{font-size:min(7vw,12vh);line-height:1.01;letter-spacing:-.06em;margin:0 0 .32em;font-weight:700}
+h2{font-size:min(6.4vw,12vh)}
+p{font-size:clamp(17px,1.45vw,25px);line-height:1.42;letter-spacing:-.02em;color:var(--muted);margin:0;max-width:20em}
+.actions{margin-top:38px;pointer-events:auto;gap:12px}
+small{color:var(--accent);margin-bottom:25px}small:before{content:'';display:inline-block;width:10px;height:10px;background:currentColor;margin-right:10px}
+.rail{position:fixed;right:0;top:23%;height:54%;z-index:4;display:flex;flex-direction:column}
+.rail a{flex:1;display:flex;align-items:center;justify-content:end;gap:12px;text-align:right;color:var(--ink);font-size:11px}
+.rail b{display:block;width:13px;height:100%;background:var(--c);transition:width .25s}
+.rail a:hover b,.rail a.active b{width:13px}
+.rail a.active{color:var(--c)}
+footer{position:fixed;bottom:0;left:0;right:0;padding:24px var(--pad);font-size:11px;color:var(--muted);z-index:4}
+.track{background:var(--line);width:110px;height:2px}.track div{height:100%;background:var(--ink);transform-origin:left}
+footer div{display:flex;align-items:center;gap:12px}
+dialog{width:min(610px,94vw);background:#21211f;color:#fff;border:1px solid #555;border-radius:12px;padding:20px}
+dialog::backdrop{background:#000a;backdrop-filter:blur(7px)}
+input{outline:none;width:90%;padding:15px 0}
+.row{padding:19px 0;border-top:1px solid #fff2;font-size:15px}
+.row strong{color:var(--c);width:92px}.row span{flex:1}.row:hover{color:var(--c)}
+@media(max-width:760px){
+canvas{mask-image:linear-gradient(transparent 46%,black 53%,black 92%,transparent 98%)}header{height:60px}.brand{font-size:24px}nav{gap:12px}nav .btn{display:none}
+.copy{width:90vw;justify-content:start;padding-top:12svh}
+h1,h2{font-size:min(11vw,6.2svh);line-height:1.03;margin-bottom:12px}
+h1 br:first-child{display:none}
+p{font-size:clamp(14px,1.9svh,18px);max-width:90%}
+.actions{margin-top:18px}.btn{padding:12px 14px;font-size:11px}
+.rail{top:54%;height:36%}.rail a{font-size:9px;gap:4px}.rail b{width:7px}.rail a.active b{width:7px}
+footer{padding:14px var(--pad);font-size:10px}small{margin-bottom:12px}
+.row{gap:8px;font-size:14px}.row strong{width:68px}
+}
+body.light small,body.light .rail a.active{color:#63361a}body.light small:before{background:var(--accent)}nav button{text-transform:uppercase}
+@keyframes enter{from{opacity:0;transform:translateY(36px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:no-preference){.copy>*{animation:enter .8s backwards cubic-bezier(.2,.7,.2,1)}.copy p{animation-delay:.14s}.copy .actions{animation-delay:.28s}.rail a{animation:enter .7s backwards}}
+.rail a:hover b,.rail a.active b{width:22px}
+</style>
+<header><a class="brand" href="#top">phát<span>study</span><i></i></a><nav><button id="openSearch">Môn học ⌕</button><a href="https://github.com/PhatNT2k5" target="_blank" rel="noopener">GitHub ↗</a><a class="btn" href="#VNR202">Bắt đầu ↓</a></nav></header>
+<canvas aria-hidden="true"></canvas>
+<main><section id="top"><div class="copy"><h1>Kho <br>ôn tập<br>của Phát.</h1><p>Sáu môn học tại FPT, từ lý thuyết đến luyện đề. Chọn môn để bắt đầu ôn thi.</p><div class="actions"><button class="btn primary" onclick="openMenu()">Chọn môn &nbsp; ⌕</button><a class="btn" href="#VNR202">Khám phá ↓</a></div></div></section></main>
+<aside class="rail" aria-label="Chuyển môn"></aside>
+<footer><div><span id="number">00</span><div class="track"><div></div></div>06</div><a id="next" href="#VNR202">Cuộn xuống ↓</a></footer>
+<dialog><div class="bar"><input aria-label="Tìm môn" placeholder="Tìm mã môn hoặc nội dung…" autofocus><button aria-label="Đóng" onclick="this.closest('dialog').close()">✕</button></div><div id="results"></div></dialog>
+<script>
+const courses=[
+['VNR202','Lịch sử Đảng Cộng sản Việt Nam','vnr202-ontap-fpt','#ff504b'],
+['HCM202','Tư tưởng Hồ Chí Minh','hcm202-ontap-psi','#ff9c32'],
+['MLN122','Kinh tế chính trị Mác – Lênin','mln122-on','#ffe333'],
+['IMP302','Xử lý ảnh','imp302-fpt-ontap','#93ed59'],
+['REL301m','Học tăng cường','rel301m-fpt-on-tap','#38dedf'],
+['AID301c','Ôn trắc nghiệm và luyện đề FE','aid301c-ontap','#ac8bff']]
+const $=s=>document.querySelector(s), link=i=>'https://'+courses[i][2]+'.vercel.app/', attr=i=>'target="_blank" rel="noopener" style="--c:'+courses[i][3]+'" href="'+link(i)+'"'
+const rows=courses.map(([code,title],i)=>`<a class="row" ${attr(i)}><strong>${code}</strong><span>${title}</span><b>↗</b></a>`)
+const notes=[
+'Lịch sử Đảng Cộng sản Việt Nam. Luyện trắc nghiệm theo chương và xây từng công trình trên đảo kiến thức.',
+'Tư tưởng Hồ Chí Minh. Ôn lại kiến thức qua 18 đề thi trong khu vườn pixel.',
+'Kinh tế chính trị Mác – Lênin. Học theo chương và luyện lại những câu đã làm sai.',
+'Xử lý ảnh. Chia nhỏ từng phần kiến thức, trả lời câu hỏi rồi xem phản hồi.',
+'Học tăng cường. Xem bài giảng theo chương với phụ đề tiếng Việt và luyện trắc nghiệm.',
+'Luyện 235 câu hỏi, làm lại đề FE và thử sức với bài thi có giới hạn thời gian.'
+]
+courses.forEach(([code,title,url,color],i)=>{
+ const next=courses[i+1]?.[0]
+ $('main').insertAdjacentHTML('beforeend',`<section id="${code}" style="--accent:${color}"><div class="copy"><small>Môn 0${i+1} / 06</small><h2>${code}</h2><p>${notes[i]}</p><div class="actions"><a class="btn primary" ${attr(i)}>Vào ôn tập ↗</a><a class="btn" href="#${next||'top'}">${next?'Môn tiếp ↓':'Đầu trang ↑'}</a></div></div></section>`)
+ $('.rail').insertAdjacentHTML('beforeend',`<a style="--c:${color}" href="#${code}">${code}<b></b></a>`)
+})
+const d=$('dialog'),input=$('input'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
+input.oninput=()=>$('#results').innerHTML=rows.filter((_,i)=>norm(courses[i].slice(0,2).join(' ')).includes(norm(input.value.trim()))).join('')||'<p>Không tìm thấy môn phù hợp.</p>'
+$('#openSearch').onclick=()=>{input.value='';input.oninput();d.showModal();input.focus()}
+addEventListener('keydown',e=>{if(!d.open&&(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key==='k'))){e.preventDefault();$('#openSearch').click()}else if(d.open&&e.key==='Enter'&&e.target===input)$('#results a')?.click()})
+d.onclick=e=>{if(e.target===d||e.target.closest('a'))d.close()}
+
+function openMenu(){$('#openSearch').click()}
+const canvas=$('canvas'),g=canvas.getContext('2d'),sections=[...document.querySelectorAll('section')],rail=[...document.querySelectorAll('.rail a')]
+const tau=Math.PI*2,cos=Math.cos,sin=Math.sin,clamp=v=>Math.min(1,Math.max(0,v)),smooth=v=>clamp(v)**2*(3-2*clamp(v))
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let W,H,D,mobile,mx=0,my=0,last=-1,angle=0,spin=0,tilt=.52,bg,line,ink,scale
+function resize(){
+ W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio,2);mobile=W<=760
+ canvas.width=W*D;canvas.height=H*D
+}
+resize();addEventListener('resize',resize)
+addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5})
+addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]')
+ if(a){e.preventDefault();let hash=a.getAttribute('href');history.pushState(null,'',hash);$(hash).scrollIntoView({behavior:reduced.matches?'instant':'smooth'})}
+})
+function path(points,fill,stroke,width=1){
+ g.beginPath();for(let [x,y] of points)g.lineTo(x,y)
+ if(fill){g.closePath();g.fillStyle=fill;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}
+}
+function ring(x,y,r,color,fill,w=1,a=0,b=tau){
+ g.beginPath();g.ellipse(x,y,r,r*tilt,0,a,b)
+ if(fill){g.fillStyle=fill;g.fill()}
+ if(color){g.lineWidth=w;g.strokeStyle=color;g.stroke()}
+}
+// Orthographic projection of a rotating machined cylinder. Front and back rims share a depth axis.
+function drum(y,r,h,face,side,edge,n=0,phase=0){
+ const top=y-h
+ ring(0,y,r,edge,side,1.2)
+ g.fillStyle=side;g.fillRect(-r,top,r*2,h)
+ for(let sign of [-1,1])path([[sign*r,y],[sign*r,top]],null,edge,1.1)
+ for(let k=0;k<n;k++){
+  const a=k*tau/n+phase
+  if(sin(a)<0)continue
+  let x=r*cos(a),z=r*tilt*sin(a)
+  path([[x,y+z],[x,top+z]],null,edge,.8)
+ }
+ ring(0,top,r,edge,face,1.25)
+ ring(0,top,r-4,edge,null,.75)
+}
+function ticks(y,r,n,phase,color,len){
+ for(let k=0;k<n;k++){
+  let a=tau*k/n+phase,l=r-(k%5?len*.5:len)
+  path([[r*cos(a),y+tilt*r*sin(a)],[l*cos(a),y+l*tilt*sin(a)]],null,color,k%5?.9:2)
+ }
+}
+function rotor(i,y,focus){
+ const color=courses[i][3],phase=spin*(i%2?1:-1)+i*.63,r=[124,96,111,135,106,119][i]+focus*22
+ const dark=last!==2&&last!==5,body=dark?'#252523':'#dfdbd2',side=dark?'#141412':'#c2bfb7'
+ drum(y,r-11,9,body,side,line,48,phase)
+ drum(y-10,r,7,body,side,ink)
+ drum(y-18,r-4,24,body,side,line,[100,20,48,12,80,32][i],phase)
+ for(let k=0;k<18;k++){
+  let a=k*tau/18+phase
+  if(sin(a)<.14)continue
+  let x=cos(a)*(r-4),z=y-30+sin(a)*tilt*(r-4)
+  if(i===3||i===1){
+   g.beginPath();g.ellipse(x,z,8*sin(a),8,0,0,tau);g.fillStyle=side;g.fill();g.strokeStyle=ink;g.stroke()
+   g.beginPath();g.ellipse(x,z,5*sin(a),5,0,0,tau);g.strokeStyle=color;g.stroke()
+  }else if(k%3===0)path([[x,z-8],[x,z+8]],null,color,3)
+ }
+ drum(y-42,r,5,body,color,ink)
+ drum(y-48,r-2,5,body,side,line)
+ ticks(y-53,r-8,80,phase,ink,12)
+ ring(0,y-53,r-24,line)
+ for(let k=0;k<8;k++){
+  let a=k*tau/8+phase
+  ring(0,y-53,r-29,color,null,4,a,a+.5)
+  ring((r-18)*cos(a),y-53+tilt*(r-18)*sin(a),3,ink,side)
+ }
+ drum(y-54,r*.54,8,side,body,ink,36,phase)
+ if(i===0){
+  drum(y-63,95,12,body,side,line,90,phase)
+  ring(0,y-75,86,color,null,3)
+  ticks(y-75,81,60,phase,ink,9)
+  g.save();g.translate(0,y-75);g.scale(1,tilt);g.rotate(-angle)
+  path([[-54,-9],[0,-36],[54,-9],[0,18]],color)
+  path([[-33,5],[0,23],[33,5],[33,23],[0,39],[-33,23]],ink)
+  path([[45,-8],[45,25]],null,color,4);g.restore()
+ }
+}
+const stage=document.createElement('canvas')
+canvas.before(stage)
+let draw3D,progress=0,px=0,py=0
+async function init(){
+ const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js')
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,100),rig=new T.Group()
+ scene.add(rig)
+ const gl=stage.getContext('webgl2',{alpha:true,antialias:true})
+ const renderer=gl?new T.WebGLRenderer({canvas:stage,context:gl,alpha:true,antialias:true}):null
+ const ctx=gl?null:stage.getContext('2d')
+ const shell=new T.MeshStandardMaterial({color:0x333438,metalness:.65,roughness:.42,flatShading:true})
+ const edge=new T.LineBasicMaterial({color:0xbcbdb6})
+ const graphite=new T.MeshStandardMaterial({color:0x17181a,roughness:.35,metalness:.4})
+ const silver=new T.MeshStandardMaterial({color:0xbcbdb6,metalness:.55,roughness:.28})
+ const surfaces=[]
+ function part(parent,geo,mat,x,y,z,outline=true){
+  const obj=new T.Mesh(geo,mat);obj.position.set(x,y,z);parent.add(obj)
+  if(outline)obj.add(new T.LineSegments(new T.EdgesGeometry(geo,21),edge))
+  surfaces.push(obj);return obj
+ }
+ const layers=[],keys=[],cores=[]
+ function collar(group,r,h,y,mat,segments=32){
+  const profile=[[r*.69,0],[r*.94,0],[r,.03],[r,h-.03],[r*.94,h],[r*.69,h],[r*.69,0]].map(([x,z])=>new T.Vector2(x,z))
+  return part(group,new T.LatheGeometry(profile,segments),mat,0,y,0)
+ }
+ for(let i=0;i<6;i++){
+  const group=new T.Group();layers.push(group);rig.add(group)
+  const accent=new T.MeshBasicMaterial({color:courses[i][3]})
+  const r=[1.19,.91,1.06,1.28,.97,1.13][i]
+  collar(group,r,.12,-.29,shell)
+  collar(group,r*.93,.08,-.16,accent)
+  collar(group,r*.78,.34,-.08,graphite,16)
+  collar(group,r,.1,.23,shell)
+  const n=[24,10,16,12,20,8][i]
+  for(let j=0;j<n;j++){
+   const a=tau*j/n
+   const holder=new T.Group();group.add(holder);holder.rotation.y=a
+   const block=part(holder,new T.BoxGeometry(4.3*r/n,.28,.24),shell,0,.07,r*.88)
+   part(block,new T.BoxGeometry(2.7*r/n,.038,.016),j%3? silver:accent,0,.01,.126,false)
+   if(j%2===0)part(block,new T.CylinderGeometry(.029,.029,.035,6),accent,0,.15,0,false)
+   keys.push({block,i,j,n,r})
+  }
+  const gem=part(group,new T.OctahedronGeometry(.51),accent,0,0,0)
+  gem.scale.y=.64;cores.push(gem)
+ }
+ collar(layers[0],.98,.12,.34,graphite)
+ for(let j=0;j<12;j++){
+  const h=new T.Group();layers[0].add(h);h.rotation.y=j*tau/12
+  const leaf=part(h,new T.BoxGeometry(.225,.045,.42),shell,0,.47,.57)
+  leaf.rotation.y=.6;leaf.rotation.z=.16
+ }
+ const lamp=new T.DirectionalLight(0xffeee2,3);lamp.position.set(3,7,5)
+ const rim=new T.DirectionalLight(0xb0caff,4);rim.position.set(-4,1,-2)
+ scene.add(lamp,rim,new T.HemisphereLight(0xffffff,0x999999,1.9))
+ cam.position.z=12
+ let oldW,oldH
+ // CPU projection of the same triangle mesh on devices without hardware rendering.
+ const vector=new T.Vector3(),matrix=new T.Matrix4(),vp=new T.Matrix4()
+ function software(){
+  scene.updateMatrixWorld();cam.updateMatrixWorld();vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,W,H)
+  let faces=[]
+  for(const obj of surfaces){
+   const geo=obj.geometry,pos=geo.attributes.position,idx=geo.index?.array,pts=[]
+   matrix.multiplyMatrices(vp,obj.matrixWorld)
+   for(let i=0;i<pos.count;i++){
+    vector.fromBufferAttribute(pos,i).applyMatrix4(matrix)
+    pts.push([(vector.x+1)*W/2,(1-vector.y)*H/2,vector.z])
+   }
+   for(let i=0;i<(idx?.length||pts.length);i+=3){
+    const a=pts[idx?idx[i]:i],b=pts[idx?idx[i+1]:i+1],c=pts[idx?idx[i+2]:i+2]
+    if((b[0]-a[0])*(c[1]-a[1])>=(b[1]-a[1])*(c[0]-a[0]))continue
+    faces.push([a,b,c,a[2]+b[2]+c[2],obj.material])
+   }
+  }
+  faces.sort((a,b)=>b[3]-a[3])
+  for(let [a,b,c,z,m] of faces){
+   ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.closePath()
+   ctx.fillStyle='#'+m.color.getHexString();ctx.fill()
+   ctx.beginPath();ctx.moveTo(...b);ctx.lineTo(...a);ctx.lineTo(...c);ctx.strokeStyle=m===shell?'#90918d':ctx.fillStyle;ctx.lineWidth=.65;ctx.stroke()
+  }
+ }
+ let then=-100,startTime=performance.now()/1000
+ draw3D=(p,t,light)=>{
+  if(!renderer&&t-then<40&&!reduced.matches)return
+  then=t
+  if(oldW!==W||oldH!==H){
+   oldW=W;oldH=H;stage.width=W*D;stage.height=H*D
+   renderer?.setSize(stage.width,stage.height,false)
+   cam.aspect=W/H;cam.setViewOffset(W,H,-W*(mobile?-.05:.18),-H*(mobile?.20:0),W,H)
+   cam.updateProjectionMatrix()
+  }
+  const u=Math.max(0,p-1),open=smooth(p),burst=sin(p*Math.PI)**2,time=reduced.matches?0:t/1000
+  const intro=reduced.matches?1:smooth((time-startTime)/1.65)
+  const size=Math.min(mobile?.49:.93,W/H*(mobile?.87:.62))
+  rig.scale.setScalar(size*(.86+.14*intro+.08*open))
+  rig.rotation.order='ZXY'
+  rig.rotation.set(.57+.12*sin(time*.64)+py*.24+.39*open+.26*sin(u*2),p*1.36+px*.55+time*.13,(1-open)*.71+.48*sin(u*1.8)*open+.045*cos(time*.7))
+  rig.position.y=.08*sin(time*1.4)
+  shell.color.set(light?0xc7c5bc:0x323337);edge.color.set(light?0x292825:0xbcbdb7)
+  layers.forEach((group,i)=>{
+   const delta=u-i,f=open*smooth(1-Math.abs(delta))
+   group.position.y=(2.5-i)*(.75+(1-intro)*1.65)+open*((u-2.5)*.75+delta*.56+Math.tanh(delta)*1.37)+burst*(2.5-i)*.35
+   group.rotation.y=(i%2?1:-1)*(time*(.22+i*.027)+p*1.2+(1-intro)*3)
+   group.rotation.z=.38*burst*sin(i*2)+.13*f*cos(time)
+   group.scale.setScalar(1+.18*f)
+   cores[i].rotation.y=time*1.3
+   cores[i].position.y=.18+.33*f+.08*sin(time*2+i)
+  })
+  for(const {block,i,j,n,r} of keys){
+   const f=open*smooth(1-Math.abs(u-i)),wave=.5+.5*sin(time*3+j*tau/n*2)
+   block.position.z=r*.88+f*(.18+.31*wave)+(1-intro)*.8+.09*burst
+   block.rotation.x=f*.45*wave
+  }
+  if(renderer)renderer.render(scene,cam);else software()
+  canvas.style.display='none'
+ }
+ if(reduced.matches)render(0)
+}
+init().catch(console.error)
+
+let previous=0
+function render(t){
+ if(t-previous<14&&!reduced.matches){requestAnimationFrame(render);return}
+ const dt=Math.min(70,t-previous);previous=t
+ const tops=sections.map(e=>e.getBoundingClientRect().top/H)
+ let p=tops.reduce((v,z,i)=>i?v+clamp(1-z/(i===1?1:1.15)):0,0)
+ const ease=reduced.matches?1:1-Math.exp(-dt/105)
+ progress+=(p-progress)*ease;p=progress;px+=(mx-px)*ease;py+=(my-py)*ease
+ let active=Math.round(p),light=active===2||active===5
+ if(last!==active){
+  last=active;document.body.classList.toggle('light',light)
+  rail.forEach((e,i)=>{e.classList.toggle('active',i===active-1);e.style.setProperty('--c',courses[i][3])})
+  $('#number').textContent='0'+active
+  $('#next').href='#'+(courses[active]?.[0]||'top')
+  $('#next').textContent=active===6?'Đầu trang ↑':'Cuộn xuống ↓'
+ }
+ $('.track div').style.transform='scaleX('+p/6+')';$('.track div').style.width='100%'
+ sections.forEach((s,i)=>{
+  let a=Math.abs(i-p)
+  s.firstChild.style.opacity=1-smooth((a-.25)/.51)
+  if(s.firstChild.inert!==(i!==active))s.firstChild.inert=i!==active;s.firstChild.style.visibility=a>.76?'hidden':'visible'
+  let cut=smooth((a-.25)/.5)*100
+  s.firstChild.style.clipPath=p>i?'inset(0 0 '+cut+'% 0)':'inset('+cut+'% 0 0 0)'
+  s.firstChild.style.transform="translateY("+((p>i?-1:1)*smooth(a)*22-Math.max(0,tops[i])*100+(i===0?Math.max(0,-tops[i])*100:Math.max(0,-tops[i]-.15)*100))+"vh)"
+ })
+ if(draw3D){draw3D(p,t,light);if(!reduced.matches)requestAnimationFrame(render);return}
+ const motion=reduced.matches?0:1
+ let open=smooth(p),u=Math.max(0,p-1),explode=sin(Math.PI*(p%1))**2
+ angle=-.73+.8*open+.54*sin(u*1.64)+mx*.16*motion
+ tilt=.53+.11*open+.12*sin(u*2.34)+my*.08*motion
+ spin=t*.00016*motion+p*1.74
+ bg=light?'#eeeae0':'#181816';line=light?'#625f59':'#9c9b93';ink=light?'#1c1b19':'#f0eee6'
+ const X=W*(mobile?.45:.69),Y=H*(mobile?.70:.505)
+ scale=Math.min(W*(mobile?.74:.42)/520,H*(mobile?.42:.76)/560)*(1+open*.13)
+ const ys=courses.map((c,i)=> (i-2.5)*80+33+open*((2.5-u)*80+(i-u)*50+Math.tanh((i-u)*2)*73)+explode*(i-2.5)*20)
+ g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H)
+ g.save();g.translate(X,Y);g.scale(scale,scale);g.rotate(angle)
+ drum(ys[5]+20,39,ys[5]-ys[0]+60,bg,bg,line,24,spin)
+ for(let i=5;i>=0;i--)rotor(i,ys[i],open*smooth(1-Math.abs(u-i)))
+ g.restore()
+ for(let i=0;i<6;i++){
+  let el=rail[i].getBoundingClientRect(),ey=el.top+el.height/2,ex=el.left-10
+  let sx=X+scale*(cos(angle)*66-sin(angle)*(ys[i]-31)),sy=Y+scale*(sin(angle)*66+cos(angle)*(ys[i]-31))
+  if(sy<(mobile?H*.52:0)||sy>H||sx<(mobile?0:W*.435))continue
+  let end=ex-(mobile?4:24),k=Math.min(end-sx,Math.abs(sy-ey))
+  g.globalAlpha=active===i+1?1:.58
+  path([[sx,sy],[end-k,ey+Math.sign(sy-ey)*k],[end,ey],[ex,ey]],null,active===i+1?courses[i][3]:line,.9)
+  g.globalAlpha=1;g.fillStyle=courses[i][3];g.fillRect(sx-3,sy-3,6,6)
+ }
+ if(!reduced.matches)requestAnimationFrame(render)
+}
+requestAnimationFrame(render)
+for(let e of ['scroll','resize'])addEventListener(e,()=>{if(reduced.matches)render(0)})
+</script></html>
