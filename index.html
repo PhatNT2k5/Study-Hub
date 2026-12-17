@@ -10,6 +10,17 @@
 <meta property="og:description" content="Sáu môn học kỳ 8 - 9 tại FPT. Chọn môn để ôn theo chương, luyện đề và thi thử.">
 <meta property="og:image" content="https://study-hub-lake-psi.vercel.app/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<script>
+// Chỉ chạy intro khi vào từ đầu trang; quay lại bằng nút Back, mở bằng #liên-kết hoặc đã tắt chuyển động thì bỏ qua
+(function (h) {
+  try {
+    var n = performance.getEntriesByType('navigation')[0], calm = false
+    try { calm = localStorage.getItem('calm') === '1' } catch (e) {}
+    if (calm || (n && n.type === 'back_forward') || (location.hash && location.hash !== '#fps') || scrollY > 50) return
+    h.setAttribute('data-intro', ''); setTimeout(function () { if (!h.hasAttribute('data-ready')) h.removeAttribute('data-intro') }, 6000)
+  } catch (e) {}
+})(document.documentElement)
+</script>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bai-jamjuree-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/bai-jamjuree-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>

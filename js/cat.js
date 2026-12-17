@@ -59,7 +59,7 @@ export class Stage {
     // fit: co giãn theo khung nhìn. root: vị trí, góc xoay. inner: dời tâm xoay dọc theo chồng lớp.
     this.fit = new T.Group(); this.root = new T.Group(); this.inner = new T.Group()
     this.scene.add(this.fit); this.fit.add(this.root); this.root.add(this.inner)
-    const mat = this.mat = new T.MeshPhongMaterial({ vertexColors: true, shininess: 46, specular: '#2b2b2b' })
+    const mat = this.mat = new T.MeshPhongMaterial({ vertexColors: true, shininess: 46, specular: '#2b2b2b', emissive: '#000' })
     this.layers = Array.from({ length: LAYERS }, () => { const g = new T.Group(); this.inner.add(g); return g })
     this.#front(this.layers[0], mat, screenCanvas)
     this.#board(this.layers[1], mat)
@@ -68,11 +68,12 @@ export class Stage {
   }
   #light() {
     // Hai nguồn sáng và một đèn viền: đủ khối, không cần bản đồ môi trường tốn GPU
-    this.scene.add(new T.HemisphereLight('#fff6e8', '#5d6a78', 2.1))
+    const sky = new T.HemisphereLight('#fff6e8', '#5d6a78', 2.1); this.scene.add(sky)
     const rim = new T.DirectionalLight('#bfe4ff', .9); rim.position.set(7, 2, -6); this.scene.add(rim)
     const key = new T.DirectionalLight('#fff0d8', 2.3); key.position.set(-5, 8, 10); key.castShadow = true
     key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 2.5; key.shadow.bias = -.0005; key.shadow.normalBias = .03
     Object.assign(key.shadow.camera, { left: -7, right: 7, top: 6, bottom: -6, near: 1, far: 30 }); this.scene.add(key)
+    this.lamps = { sky, rim, key }
   }
   #front(g, mat, screenCanvas) {
     const z = .25, p = new Parts()
@@ -90,10 +91,11 @@ export class Stage {
     g.add(p.mesh(mat))
     const tex = this.screenTex = new T.CanvasTexture(screenCanvas); Object.assign(tex, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false, colorSpace: T.NoColorSpace })
     this.screen = new T.Mesh(new T.PlaneGeometry(2.72, 2.04), new T.ShaderMaterial({
-      uniforms: { map: { value: tex } }, transparent: true, toneMapped: false,
+      uniforms: { map: { value: tex }, lit: { value: 1 } }, transparent: true, toneMapped: false,
       vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `uniform sampler2D map;varying vec2 vUv;void main(){
-        vec3 c=texture2D(map,vUv).rgb+vec3(.035)*smoothstep(.5,.0,abs(vUv.x*.8+.1-(1.-vUv.y)*.5-.12));
+      fragmentShader: `uniform sampler2D map;uniform float lit;varying vec2 vUv;void main(){
+        vec3 c=texture2D(map,vUv).rgb+vec3(.035)*lit*smoothstep(.5,.0,abs(vUv.x*.8+.1-(1.-vUv.y)*.5-.12));
+        c+=(vec3(.0902,.0902,.0824)-vec3(.0392,.102,.1333))*(1.-lit); // màn hình tắt trùng màu nền trang
         vec2 d=abs(vUv-.5)*vec2(2.72,2.04)-vec2(1.36,1.02)+.2;float a=length(max(d,0.))-.2;
         gl_FragColor=vec4(c,1.-smoothstep(-fwidth(a),0.,a));}` }))
     this.screen.position.set(0, .6, z + .1); g.add(this.screen)
@@ -103,15 +105,15 @@ export class Stage {
     for (const [x, y, t] of [[-.35, 0, PI / 2], [.35, 0, -PI / 2], [0, .35, 0], [0, -.35, PI]]) q.add(slab([[-.065, -.045, .015], [.065, -.045, .015], [0, .065, .015]], .02, .008), K.slate, x, y, .11, t)
     const pad = this.pad = new T.Group(); pad.position.set(-.98, -1.2, z + .08); pad.add(q.mesh(mat))
     g.add(pad)
-    this.buttons = {}
+    this.buttons = {}; this.decals = []
     for (const [name, x, y, col, ink] of [['A', 1.22, -1.01, K.coral, '#fff3dc'], ['B', .56, -1.33, K.mint, '#14262e']]) {
-      const n = new T.Group(); n.add(new Parts().add(puck(.28, .26, .07), col).mesh(mat)); const l = letter(name, .34, 128, ink); l.position.z = .1315; n.add(l)
+      const n = new T.Group(); n.add(new Parts().add(puck(.28, .26, .07), col).mesh(mat)); const l = letter(name, .34, 128, ink); this.decals.push(l); l.position.z = .1315; n.add(l)
       n.position.set(x, y, z + .06); n.userData.z = z + .06; g.add(n); this.buttons[name] = n
     }
     // Vùng bấm là vài tấm phẳng vô hình, không dò trên cả model
     this.zones = [['A', 1.22, -1.01, .62, .62, .2], ['B', .56, -1.33, .62, .62, .2], ['prev', -1.31, -1.2, .64, .95, .2], ['next', -.65, -1.2, .64, .95, .2], ['screen', 0, .6, 2.72, 2.04, .12], ['cat', 0, 0, 3.5, 4, 0]].map(([name, x, y, w, h, dz]) => {
       const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial()); m.position.set(x, y, z + dz); m.name = name; m.visible = false; g.add(m); return m })
-    const brand = letter('STUDY HUB', 1.3, 384, '#14262e', .2); brand.position.set(.14, -.715, z + .003); g.add(brand)
+    const brand = letter('STUDY HUB', 1.3, 384, '#14262e', .2); brand.position.set(.14, -.715, z + .003); g.add(brand); this.decals.push(brand)
   }
   #board(g, mat) { // bo mạch phía sau màn hình
     const p = new Parts().add(slab(box(3.3, 3.8, .46), .12, .04), K.teal)
@@ -139,19 +141,23 @@ export class Stage {
   #ring() { // vòng tiến trình nằm sau lưng máy nên không bao giờ đè lên mặt mèo
     this.ringMat = new T.ShaderMaterial({
       transparent: true, depthWrite: false, toneMapped: false,
-      uniforms: { fill: { value: new Float32Array(6) }, now: { value: -1 }, show: { value: 0 }, col: { value: courses.map(c => { const n = parseInt(c.color.slice(1), 16); return new T.Vector3((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) }) } },
+      uniforms: { fill: { value: new Float32Array(6) }, arcs: { value: new Float32Array(6).fill(1) }, sweep: { value: 0 }, boot: { value: 0 }, alpha: { value: 1 }, now: { value: -1 }, show: { value: 0 }, col: { value: courses.map(c => { const n = parseInt(c.color.slice(1), 16); return new T.Vector3((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) }) } },
       vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec2 p;uniform float fill[6],now,show;uniform vec3 col[6];
+      fragmentShader: `varying vec2 p;uniform float fill[6],arcs[6],now,show,sweep,boot,alpha;uniform vec3 col[6];
       void main(){
         float r=length(p),u=fract(atan(p.x,p.y)/6.2831853+1.),s=u*6.,f=fract(s),e=fwidth(r);int i=int(min(5.,floor(s)));
-        vec3 c=vec3(0);float on=0.;for(int k=0;k<6;k++)if(k==i){c=col[k];on=step(f*1.0,fill[k]);}
+        vec3 c=vec3(0);float on=0.,lamp=1.;for(int k=0;k<6;k++)if(k==i){c=col[k];on=max(step(f*1.0,fill[k]),boot);lamp=mix(1.,arcs[k],boot);}
         float gap=smoothstep(.012,.018,f)*smoothstep(.012,.018,1.-f);
         float w=.018+(i==int(now)?.022*on:0.);
         float arc=(1.-smoothstep(w,w+e,abs(r-${RING.toFixed(2)})))*gap*(.16+.84*on);
         float glow=exp(-abs(r-${RING.toFixed(2)})*16.)*.3*on*gap;
         float t=abs(fract(u*180.+.5)-.5)/180.*6.2831853*r,big=step(abs(fract(u*36.+.5)-.5)*5.,.5);
         float tick=(1.-smoothstep(.005,.005+e,t))*step(r,2.76)*step(2.62-big*.08,r)*(.2+.5*on);
-        float reveal=step(u,show);
+        float reveal=mix(step(u,show),1.,boot);
+        if(boot>.5){ // intro: vạch chạy một vòng, đầu vạch sáng rực rồi dịu xuống
+          float lead=exp(-max(sweep*1.25-u,0.)*9.);tick=(1.-smoothstep(.006,.006+e,t))*step(r,2.76)*step(2.62-big*.08,r)*step(u,sweep*1.25)*(.28+.72*lead);
+          float a=max(arc,glow)*lamp;gl_FragColor=vec4(mix(vec3(1.,.42,.34),c,step(tick,a)),max(a,tick)*alpha);return;
+        }
         gl_FragColor=vec4(c,max(max(arc,glow),tick)*reveal);
       }` })
     this.ring = new T.Mesh(new T.PlaneGeometry(6.6, 6.6), this.ringMat); this.ring.position.z = -4; this.ring.renderOrder = -1; this.fit.add(this.ring)
@@ -162,6 +168,16 @@ export class Stage {
       vertexShader: 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,1.,1.);}',
       fragmentShader: 'varying vec2 u;uniform float r;uniform vec2 at,size;void main(){float d=length(vec2(u.x,1.-u.y)*size-at);gl_FragColor=vec4(mix(vec3(.867,.847,.812),vec3(.0902,.0902,.0824),smoothstep(r-.75,r+.75,d)),1.);}' }))
     m.frustumCulled = false; m.renderOrder = -10; this.scene.add(m)
+  }
+  // v = 0: thân máy trùng hẳn màu nền, chỉ còn màn hình phát sáng. v = 1: ánh sáng đầy đủ.
+  light(v) {
+    if (this.lit === v) return
+    this.lit = v
+    const { sky, rim, key } = this.lamps, r = Math.min(1, v * 1.8)
+    sky.intensity = 2.1 * v * v; rim.intensity = .9 * r + 3.2 * Math.sin(Math.PI * Math.min(1, v * 1.25)); key.intensity = 2.3 * v; key.position.x = -5 + 16 * (1 - v) ** 2
+    this.mat.emissive.setRGB(.0353, .0353, .0339); this.mat.emissiveIntensity = 1 - Math.min(1, v * 1.6)
+    this.mat.specular.setScalar(.024 * v); for (const d of this.decals) d.material.opacity = v
+    this.screen.material.uniforms.lit.value = v
   }
   // Khung nhìn cao đúng 7 đơn vị tại z = 0
   resize(w, h, ratio) {

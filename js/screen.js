@@ -20,7 +20,7 @@ const pill = (x, y, w, h, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x 
 // ---------- Mặt mèo ----------
 export const mood = { x: 0, y: 0, happy: 0, purr: 0, level: 0 }
 let blink = 2
-function face(t, shut) {
+function face(t, shut, rest = 1) { // rest: độ hiện của miệng, má và pin
   // gợn chấm khi mèo gừ gừ, nằm phía sau mặt
   if (mood.purr > .01) for (let y = 12; y < H; y += 24) for (let x = 8; x < W; x += 24) {
     const d = hypot(x - 320, (y - 470) * 1.2), r = 9 * mood.purr * clamp(1.15 - d / (420 * mood.purr + 60)) * (.75 + .25 * sin(d * .03 - t * 4)); dot(x, y, r, '#a8433f')
@@ -33,12 +33,32 @@ function face(t, shut) {
     pill(x, y, 62, max(10, 118 * open), MINT)
     if (open > .5) dot(x - 11 + mood.x * 7, y - 32 + mood.y * 5, 11, '#fff3dc')
   }
+  g.globalAlpha = rest
   for (const bx of [108, 532]) for (let i = -1; i < 2; i++) { const x = bx + i * 23 + ox * .7, y = 278 + oy * .7; g.strokeStyle = CORAL; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 4, y + 12); g.lineTo(x + 4, y - 12); g.stroke() }
   g.fillStyle = MINT; const mx = 320 + ox * .8, my = 278 + oy * .8
   for (const [x, y, w] of [[0, -8, 26], [0, 10, 16], [-15, 26, 18], [15, 26, 18], [-32, 33, 18], [32, 33, 18], [-48, 24, 18], [48, 24, 18], [-63, 8, 18], [63, 8, 18]]) { g.beginPath(); g.roundRect(mx + x - w / 2, my + y - 8, w, 17, 5); g.fill() }
   // pin đầy dần theo quãng đường đã cuộn
   g.strokeStyle = DIM; g.lineWidth = 5; g.beginPath(); g.roundRect(512, 34, 80, 32, 9); g.stroke(); g.fillStyle = DIM; g.fillRect(597, 44, 6, 12)
   for (let i = 0; i < 3; i++) { g.fillStyle = mood.level * 3 > i + .15 ? MINT : '#1b333d'; g.beginPath(); g.roundRect(519 + i * 23, 41, 19, 18, 4); g.fill() }
+  g.globalAlpha = 1
+}
+
+// ---------- Intro: chấm nở từ tâm, gom thành một đường, tách thành đôi mắt nhắm rồi mở ra ----------
+export const boot = { on: false, grid: 0, line: 0, wake: 0 }
+const mix = (a, b, t) => { const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16), c = s => Math.round(lerp(p >> s & 255, q >> s & 255, t)); return `rgb(${c(16)},${c(8)},${c(0)})` }
+function intro(t) {
+  if (boot.grid > 0 && boot.grid < 1) for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) {
+    const d = hypot(i, j) / 7.3, p = part(boot.grid, d * .62, d * .62 + .38); if (d <= 1 && p > 0 && p < 1) dot(320 + i * 31, 240 + j * 31, 7.5 * sin(p * PI) ** 1.5, rgba(CORAL, .75))
+  }
+  const part1 = io(part(boot.wake, 0, .42)), open = out(part(boot.wake, .56, .86))
+  if (boot.line > 0 && boot.wake < .5) for (let k = -22; k <= 22; k++) {
+    const s = part(boot.line * 1.5 - abs(k) / 22 * .5, 0, 1); if (!s) continue
+    // nửa trái về mắt trái, nửa phải về mắt phải
+    const side = k < 0 ? -1 : 1, u = (abs(k) / 22 - .5) * 2, wave = sin(k * .34 + t * 7) * 34 * sin(part(boot.wake, 0, .42) * PI) * (1 - part1)
+    const x = lerp(320 + k * 11.5, 320 + side * 136 + u * 26, part1), y = lerp(240, 178, part1) + wave
+    dot(x, y, 6.5 * out(s), mix(CORAL, MINT, part1))
+  }
+  if (boot.wake >= .42) { g.globalAlpha = part(boot.wake, .42, .5); face(t, 1 - open, part(boot.wake, .66, 1)); g.globalAlpha = 1 }
 }
 
 // ---------- VNR202: đồng hồ bấm giờ chạy qua các mốc lịch sử ----------
@@ -200,7 +220,8 @@ export class Screen {
   prepare() { const o = g; makePhoto(); g = o } // tính sẵn ảnh lọc biên lúc rảnh, khỏi khựng khi cuộn tới
   // index: cảnh đang chạy (-1 là mặt mèo), p: tiến độ 0..1 của cảnh, iris: độ mở 0..1
   draw(t, index, p, iris) {
-    g = this.#ctx; g.setTransform(SCALE, 0, 0, SCALE, 0, 0); g.fillStyle = BG; g.fillRect(0, 0, W, H)
+    g = this.#ctx; g.setTransform(SCALE, 0, 0, SCALE, 0, 0); g.globalAlpha = 1; g.fillStyle = BG; g.fillRect(0, 0, W, H)
+    if (boot.on) return intro(t)
     if (index < 0) iris = 0
     if (iris < 1) face(t, clamp(iris * 2.5))
     if (iris <= .3) return

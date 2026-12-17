@@ -41,7 +41,7 @@ header.scrolled .logo{opacity:0;pointer-events:none}
 
 .hero{height:100svh;display:flex;align-items:center;padding:0 var(--gutter)}
 .hero .text{width:min(36vw,470px)}
-h1{font-size:clamp(44px,6.4vw,100px)}
+h1{font-size:clamp(44px,6.4vw,100px);white-space:nowrap}
 .hero p{margin:20px 0 30px;color:var(--soft);font-size:clamp(17px,1.35vw,20px)}
 .button{display:inline-block;background:var(--c,var(--mint));color:#14201f;font-weight:700;font-size:17px;line-height:1.3;text-decoration:none;padding:13px 24px;border-radius:10px;transition:transform .15s}
 .button:hover{transform:translateY(-2px)}
@@ -110,6 +110,13 @@ footer{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px 28px;padd
 [data-ready] .chapter .text:not(.on)>h2{opacity:.4}
 [data-ready] .chapter .text:not(.on)>:not(h2){opacity:0;transform:translateY(16px)}
 [data-ready] .chapter .text.on>*{transition:opacity .45s,transform .6s cubic-bezier(.2,.75,.2,1);transition-delay:calc(var(--i)*70ms)}
+
+/* Intro: chữ, thanh đầu trang và thước chờ đèn sáng rồi mới hiện */
+[data-intro] :is(header,.ruler){opacity:0}
+[data-intro] .hero .text>*{opacity:0!important;transform:translateY(48px)}
+[data-intro] main a{pointer-events:none}
+[data-intro-out] :is(header,.ruler){transition:opacity .5s}
+[data-intro-out] .hero .text>*{transition:opacity .9s cubic-bezier(.3,0,.3,1),transform 1s cubic-bezier(.1,.5,.3,1)!important;transition-delay:calc(var(--i)*75ms)!important}
 
 /* Không có WebGL: ảnh dựng sẵn, màn hình vẫn chạy thật */
 .flat{position:absolute;aspect-ratio:1;left:50%;top:50%;width:min(84vh,50vw);transform:translate(-30%,-50%)}

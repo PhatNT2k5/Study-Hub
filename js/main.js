@@ -3,9 +3,9 @@
 //  2. Cảnh trong màn hình, các lớp máy và mặt mèo tự chạy theo thời gian, đứng yên vẫn động; cuộn thì chạy nhanh hơn.
 //  3. Chữ trôi tự nhiên theo trang, sáng lên khi tới lượt.
 // Trên timeline, phần (section) thứ i nằm trong khoảng giây i .. i+1.
-import { createTimeline, stagger } from '../vendor/anime.min.js'
+import { createTimeline, stagger, cubicBezier } from '../vendor/anime.min.js'
 import { courses } from './courses.js'
-import { Screen, mood } from './screen.js'
+import { Screen, mood, boot } from './screen.js'
 import { CLOSED, LAYERS } from './cat.js'
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
@@ -89,6 +89,38 @@ function build() {
   tl.seek(0)
 }
 
+// ---------- Intro ----------
+// Theo nhịp intro của animejs.com: vạch chạy vòng, cung màu nhấp nháy, chấm nở, rồi đèn mới sáng lộ ra máy.
+// Cuộn, bấm phím hoặc bấm chuột thì tua nhanh tới hết.
+const intro = { on: document.documentElement.hasAttribute('data-intro'), t: 0, rate: 1, sweep: 0, light: 0, pose: 0, ring: 1, grow: 0, arcs: Array.from({ length: 6 }, () => ({ v: 0 })) }
+let introTl = null
+const reveal = () => { // chữ, thanh đầu trang và thước cùng hiện
+  const h = document.documentElement; if (!h.hasAttribute('data-intro')) return
+  h.setAttribute('data-intro-out', ''); h.removeAttribute('data-intro'); setTimeout(() => h.removeAttribute('data-intro-out'), 1900)
+}
+function buildIntro() {
+  const swing = cubicBezier(.6, 0, .25, 1), order = [1, 3, 0, 4, 2, 5]
+  introTl = createTimeline({ autoplay: false, defaults: { ease: 'linear' } })
+    .add(intro, { sweep: 1, duration: 620, ease: 'outIn(1.7)' }, 80)
+  order.forEach((k, n) => introTl.add(intro.arcs[k], { v: [{ to: 1, duration: 1 }, { to: 1, duration: 45 }, { to: .1, duration: 1 }, { to: .1, duration: 50 }, { to: .8, duration: 1 }, { to: .8, duration: 40 }, { to: .25, duration: 1 }, { to: .25, duration: 45 }, { to: 1, duration: 120 }] }, 420 + n * 85))
+  introTl.add(boot, { grid: 1, duration: 720 }, 760)
+    .add(boot, { line: 1, duration: 430, ease: 'out(2)' }, 1240)
+    .add(boot, { wake: 1, duration: 1150 }, 1620)
+    .add(intro, { light: 1, duration: 1350, ease: 'inOut(1.8)' }, 2150)
+    .add(intro, { pose: 1, duration: 1650, ease: swing }, 2080)
+    .add(intro, { ring: 0, duration: 620, ease: 'out(2)' }, 2320)
+    .add(intro, { grow: 1, duration: 1100, ease: 'in(2)' }, 2080)
+  introTl.seek(0)
+}
+function runIntro(dt) {
+  intro.t += dt * 1000 * intro.rate; introTl.seek(Math.min(intro.t, introTl.duration))
+  boot.on = boot.wake < 1
+  if (intro.t > 2620) reveal()
+  if (intro.t >= introTl.duration) { intro.on = boot.on = false; reveal(); if (stage) { stage.light(1); stage.ringMat.uniforms.boot.value = 0 } }
+}
+const hurry = () => { if (intro.on) intro.rate = 5 }
+for (const e of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(e, hurry, { passive: true })
+
 // ---------- Vị trí cuộn -> trục thời gian ----------
 let tops = [], W = 0, H = 0, maxY = 1
 function axis(y) {
@@ -130,7 +162,7 @@ const wake = () => { if (!raf && !document.hidden) { before = performance.now();
 function frame(now) {
   raf = 0
   const dt = clamp((now - before) / 1000, 0, .1), still = calm.matches; before = now; if (!still) time += dt
-  tune(dt) // đổi độ phân giải (nếu cần) trước khi vẽ, để không có khung trống
+  if (intro.on) runIntro(dt); else tune(dt) // đổi độ phân giải (nếu cần) trước khi vẽ, để không có khung trống
   const was = pos
   if (still) { at = scrollY; speed = 0 } else {
     if (veil !== null) { // nhảy xa: mờ đi, đổi chỗ, hiện lại
@@ -165,6 +197,11 @@ function pose(dt) {
   const c = pos - FIRST, k = clamp(c * 3 + .4) * clamp((6.8 - c) * 3)
   r.rotation.set(root.rx + pointer.sy * .05 + Math.sin(c * PI * 2) * .075 * k, root.ry - Math.cos(c * PI) * .3 * k + pointer.sx * .09 + Math.sin(time * .6) * .03, root.rz + Math.sin(c * PI) * .03 * k, 'ZXY')
   s.inner.position.z = root.pivot
+  if (intro.on) { // từ giữa màn hình, nhìn thẳng, tiến tới và nghiêng vào tư thế trang đầu
+    const m = intro.pose, n = 1 - m, S = narrow ? .75 : .66
+    r.position.multiplyScalar(m); r.position.y -= .6 * S * n; r.scale.setScalar(S * n + root.s * m); r.rotation.set(r.rotation.x * m, r.rotation.y * m, r.rotation.z * m, 'ZXY'); s.inner.position.z = root.pivot * m
+    s.light(intro.light)
+  }
   layers.forEach((l, i) => { const g = s.layers[i]; g.position.set(l.x, l.y + Math.sin(time * 1.7 - i * .75) * .07 * page.float * idle, l.z - i * .016 * (1 + Math.sin(time * 1.3 - i * .25)) * idle); g.scale.setScalar(l.s) })
   panels.forEach((p, i) => {
     const g = s.panels[i], u = g.userData, d = p.out * 7, f = i % 2 ? 1 : -1
@@ -173,8 +210,11 @@ function pose(dt) {
   })
   for (const k of ['A', 'B']) { press[k] = Math.max(0, press[k] - dt * 5); const b = s.buttons[k]; b.position.z = b.userData.z - Math.sin(press[k] * PI) * .08 }
   press.pad = damp(press.pad, 0, 9, dt); s.pad.rotation.y = press.pad * .2
-  s.ring.visible = ring.show > .001
-  if (s.ring.visible) {
+  s.ring.visible = ring.show > .001 || intro.on
+  if (intro.on) {
+    const u = s.ringMat.uniforms; u.boot.value = 1; u.sweep.value = intro.sweep; u.alpha.value = intro.ring; u.now.value = -1; intro.arcs.forEach((a, i) => { u.arcs.value[i] = a.v })
+    s.ring.position.set(0, 0, -4); s.ring.scale.setScalar(s.ringScale * (narrow ? .93 : .82) * (1 + intro.grow * .5))
+  } else if (s.ring.visible) {
     const u = s.ringMat.uniforms
     u.show.value = ring.show; u.now.value = here >= FIRST && here < GROUPS ? here - FIRST : -1
     for (let i = 0; i < 6; i++) u.fill.value[i] = clamp(pos - FIRST - i)
@@ -275,12 +315,13 @@ function layout() {
   }
   wake()
 }
-async function boot() {
+async function start() {
   await Promise.all(['700 40px "Bai Jamjuree"', '500 20px "JetBrains Mono"', '700 20px "JetBrains Mono"'].map(f => document.fonts.load(f, 'AĐề'))).catch(() => { })
   try { const { Stage } = await import('./cat.js'); stage = new Stage(view, screen.canvas) } catch (e) {
     flat = document.createElement('div'); flat.className = 'flat'; const img = new Image(); img.src = 'img/cat.webp'; img.alt = ''; flat.append(img, screen.canvas); view.replaceWith(flat); document.documentElement.classList.add('is-flat')
   }
-  stage?.renderer.compile(stage.scene, stage.camera)
+  if (intro.on && stage && !calm.matches) buildIntro(); else { intro.on = false; document.documentElement.removeAttribute('data-intro') }
+  if (stage) { stage.light(intro.on ? 0 : 1); stage.renderer.compile(stage.scene, stage.camera) }
   if (calm.matches) setCalm(true)
   layout(); at = scrollY; pos = axis(at); here = Math.min(END, Math.floor(pos))
   addEventListener('resize', layout); new ResizeObserver(layout).observe($('main'))
@@ -288,4 +329,4 @@ async function boot() {
   ;(window.requestIdleCallback ?? setTimeout)(() => screen.prepare())
   document.documentElement.dataset.ready = ''
 }
-boot()
+start()
