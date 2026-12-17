@@ -1,106 +1,19 @@
-const courses=[
- ['VNR202','Lịch sử Đảng|Cộng sản Việt Nam','Ôn các mốc lịch sử theo chương. Luyện đề và xây đảo kiến thức qua từng câu trả lời đúng.','vnr202-ontap-fpt','#a45135','Lịch sử'],
- ['HCM202','Tư tưởng|Hồ Chí Minh','Hệ thống lại các luận điểm chính và luyện trắc nghiệm với 18 đề trong khu vườn pixel.','hcm202-ontap-psi','#466451','Tư tưởng'],
- ['MLN122','Kinh tế chính trị|Mác – Lênin','Ôn từng chương, luyện trắc nghiệm và xem lại những câu đã làm sai.','mln122-on','#9b692b','Kinh tế'],
- ['IMP302','Xử lý ảnh','Ôn các kỹ thuật xử lý ảnh qua từng bài học ngắn và kiểm tra đáp án ngay sau mỗi câu.','imp302-fpt-ontap','#426481','Hình ảnh'],
- ['REL301m','Học tăng cường','Xem bài giảng có phụ đề tiếng Việt rồi luyện trắc nghiệm theo chương.','rel301m-fpt-on-tap','#40685f','Học máy'],
- ['AID301c','Luyện đề FE','Ôn 235 câu hỏi, làm đề theo kỳ hoặc thi thử có giới hạn thời gian.','aid301c-ontap','#80516a','Thi thử']
-]
-const $=s=>document.querySelector(s),pad=i=>String(i).padStart(2,'0'),url=i=>'https://'+courses[i][3]+'.vercel.app/'
-const PI=Math.PI,sin=Math.sin,cos=Math.cos,clamp=t=>Math.min(1,Math.max(0,t)),smooth=t=>clamp(t)**2*(3-2*clamp(t))
+import {courses,pad,url,PI,sin,cos,clamp,smooth,W,H,artwork} from './paper.js'
+const $=s=>document.querySelector(s)
 const canvas=$('canvas'),gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true}),ctx=gl?null:canvas.getContext('2d')
-const W=800,H=1040,navy='#142d49',gold='#e6b476',paper='#faf0dc'
-function artwork(type,i=0){
- const img=document.createElement('canvas');img.width=W;img.height=H
- const c=img.getContext('2d'),cover=type==='cover',left=type==='left',accent=cover?gold:courses[i][4],ink=cover?'#ffe0a8':'#1c2e42'
- function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
- function line(x,y,u,v,color,w=2){c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
- function label(str,x,y,font,color=ink,align='center',max=700){c.font=font;c.textAlign=align;c.fillStyle=color;c.fillText(str,x,y,max)}
- function circle(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()}
- function star(x,y,r){for(let n=0;n<4;n++){c.save();c.translate(x,y);c.rotate(n*PI/2);c.fillStyle=accent;c.beginPath();c.moveTo(0,0);c.lineTo(-r*.19,r*.18);c.lineTo(0,r);c.lineTo(r*.19,r*.18);c.fill();c.restore()}}
- function grad(x,w,colors){let g=c.createLinearGradient(x,0,x+w,0);colors.forEach((v,k)=>g.addColorStop(k/(colors.length-1),v));rect(x,0,w,H,g)}
- rect(0,0,W,H,cover?navy:paper)
- if(type==='edge'||type==='board'){
-  rect(0,0,W,H,type==='board'?'#162d44':'#cebca0')
-  for(let j=0;j<80;j++)rect(0,13*j,W,2,'#38271c30')
-  return img
- }
- let seed=1234+i
- function rnd(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
- for(let j=0;j<42000;j++)rect(rnd()*W,rnd()*H,1+rnd()*2,1,rnd()>.52?'#ffffff19':'#22150512')
- if(cover||left){
-  const x=cover?427:385,y=cover?530:529,r=cover?230:250
-  if(cover){
-   grad(0,73,['#050e21','#365475','#10253d','#071525','#142d4900'])
-   for(let h of [100,125,910,935])rect(1,h,49,7,gold)
-   for(let d of [0,10]){c.strokeStyle=accent;c.lineWidth=d?1:3;c.strokeRect(92+d,41+d,667-2*d,958-2*d)}
-   for(let a of [130,722])for(let b of [78,960])star(a,b,16)
-   label('P H Á T    S T U D Y',x,152,'25px Mono, monospace',accent)
-   label('Sổ ôn tập',x,287,'italic 121px Georgia,serif')
-  }else{
-   label('P H Á T    S T U D Y',x,104,'23px Mono,monospace',accent)
-   line(85,139,682,139,'#92795180')
-   label('Chương  '+pad(i+1),x,258,'italic 64px Georgia,serif',accent)
-  }
-  c.save();c.translate(x,y);c.strokeStyle=accent;c.lineWidth=2
-  c.beginPath();c.arc(0,47,r,PI,2*PI);c.lineTo(r,183);c.lineTo(-r,183);c.closePath();c.stroke();c.clip()
-  const sx=cover?0:sin(i*2)*69,sy=cover?6:cos(i*3)*22
-  for(let k=0;k<47;k++){let a=PI+k*PI/46;line(sx+cos(a)*72,sy+sin(a)*72,sx+cos(a)*350,sy+sin(a)*350,accent,k%3?1:2)}
-  circle(sx,sy,57,accent)
-  for(let j=0;j<3;j++){
-   const terrain=t=>39+40*j+sin(t*.015+i+j*3)*33+cos(.032*t+j+i)*14+sin(t*.072+i)*4
-   c.beginPath();c.moveTo(-r,210)
-   for(let t=-r;t<=r;t+=2)c.lineTo(t,terrain(t))
-   c.lineTo(r,210);c.fillStyle=cover?navy:paper;c.fill()
-   for(let k=0;k<14;k++){c.beginPath();for(let t=-r;t<=r;t+=2)c.lineTo(t,terrain(t)+k*7);c.lineWidth=k?1.4:3;c.stroke()}
-  }
-  c.restore()
-  for(let s of [-1,1]){star(x+s*231,y-135,22);star(x+s*264,y-70,9);star(x+s*267,y+56,13)}
-  if(cover){
-   for(let s of [-1,1])for(let a=0;a<3;a++){c.beginPath();c.moveTo(x,836+a*12);c.quadraticCurveTo(x+s*29,802+a*12,x+s*82,810+a*12);c.stroke()}
-   star(x,787,15);label('F P T    /    0 6   M Ô N',x,928,'22px Mono,monospace',accent)
-  }else{
-   label(courses[i][5],x,860,'italic 52px Georgia,serif',accent)
-   label('✦',x,949,'31px Georgia',accent)
-  }
- }else{
-  const [code,title,desc]=courses[i]
-  label('M Ô N   '+pad(i+1)+'    /    0 6',88,104,'24px Mono,monospace',accent,'left')
-  line(88,139,717,139,'#92795180');star(688,93,18)
-  label(code,86,300,'bold 100px Georgia,serif',accent,'left',640)
-  title.split('|').forEach((v,k)=>label(v,88,399+k*68,'56px Georgia,serif',ink,'left',635))
-  let row='',y=562;c.font='32px Arial'
-  for(const word of desc.split(' ')){
-   if(c.measureText(row+word).width>608){label(row,90,y,c.font,'#49525a','left');row='';y+=48}
-   row+=word+' '
-  }
-  label(row,90,y,c.font,'#49525a','left')
-  c.fillStyle=accent;c.beginPath();c.roundRect(88,762,474,103,52);c.fill()
-  label('Ôn '+code+' ngay',128,825,'bold 32px Arial',paper,'left',332)
-  label('↗',505,827,'42px Arial',paper)
-  line(88,927,717,927,'#92795180')
-  label('FPT UNIVERSITY',88,981,'21px Mono,monospace',accent,'left')
-  label(pad(i+1),712,981,'italic 31px Georgia',accent,'right')
-  rect(782,170+i*110,18,99,accent)
- }
- if(!cover){
-  const shades=['#26160544','#55341416','#ffffff02','#0000']
-  grad(left?W-100:0,100,left?shades.reverse():shades)
- }
- return img
-}
 // Each spread is made from ruled surfaces. Both renderers use the same 3D vertices.
-const textures=new Map()
+const textures=new Map(),painted=new Map()
 function texture(type,i=0){
  const key=type+i
  if(textures.has(key))return textures.get(key)
- const img=artwork(type,i)
+ const img=painted.get(key)??artwork(type,i)
+ painted.delete(key)
  if(gl){
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t)
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D)
-  textures.set(key,t)
+  textures.set(key,t);img.close?.()
  }else textures.set(key,img)
  return textures.get(key)
 }
@@ -122,28 +35,33 @@ if(gl){
  buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
  for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12)}
 }
+const strip=new Float32Array(12*113),faces=new Uint8Array(112)
 function surface(img,point,reverse=false,n=40,verso=null){
- const verts=[]
+ const verts=strip
  for(let j=0;j<=n;j++){
   const t=j/n
   for(let v of [0,1]){
    const [x,y,z,l]=point(t,v)
-   verts.push(x,y,z,reverse?1-t:t,v,l)
+   const k=j*12+v*6
+   verts[k]=x;verts[k+1]=y;verts[k+2]=z;verts[k+3]=reverse?1-t:t;verts[k+4]=v;verts[k+5]=l
   }
  }
  // A curled sheet can show both faces at once. Switch texture at each silhouette.
- const faces=[]
+
  for(let i=0;i<n;i++){
   const j=i*12
-  faces.push(verso ? (verts[j+12]+verts[j+18]<verts[j]+verts[j+6]) : reverse)
+  faces[i]=verso ? (verts[j+12]+verts[j+18]<verts[j]+verts[j+6]) : reverse
  }
  if(gl){
   for(let start=0;start<n;){
-   const back=faces[start]
+   const back=!!faces[start]
    let end=start+1
-   while(end<n&&faces[end]===back)end++
-   const data=new Float32Array(verts.slice(start*12,(end+1)*12))
-   if(back!==reverse)for(let j=3;j<data.length;j+=6)data[j]=1-data[j]
+   while(end<n&&faces[end]===faces[start])end++
+   const data=verts.subarray(start*12,(end+1)*12)
+   if(verso)for(let j=3;j<data.length;j+=6){
+    const u=(start+Math.floor(j/12))/n
+    data[j]=back?1-u:u
+   }
    gl.bindTexture(gl.TEXTURE_2D,back&&verso?verso:img)
    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW)
    gl.drawArrays(gl.TRIANGLE_STRIP,0,data.length/6)
@@ -171,7 +89,7 @@ let position=0,step=0,spacing=1,ready=false
 function draw(p){
  if(gl)gl.clear(gl.COLOR_BUFFER_BIT)
  else ctx.clearRect(0,0,canvas.width,canvas.height)
- const page=Math.min(5,Math.floor(p)),turn=smooth(p-page),opened=smooth(p),shut=1-opened
+ const page=Math.min(5,Math.floor(p)),turn=(p-page)*.72+.28*smooth(p-page),opened=smooth(p),shut=1-opened
  const size=(small?Math.min(w*.84,h*.531):Math.min(w*.381,h*.556))
  const width=size*(1-shut*(small?.25:.09)),height=width*1.3
  const spine=small?w*.5-width*.5:w*.5+shut*(w*.195-width*.5)
@@ -191,7 +109,7 @@ function draw(p){
   surface(texture('board'),(t,v)=>project(0,(v-.5)*1.32,-depth*t),false,2)
  }
  const rightDepth=.019+.028*(6-p),leftDepth=.024+.028*p
- if(p>=1)bottom(-1,leftDepth)
+ if(p>=1&&!small)bottom(-1,leftDepth)
  bottom(1,rightDepth)
  const shadowRight=page<6?sin(turn*PI):0
  const leaf=(side,index,shade=0)=>{
@@ -207,7 +125,7 @@ function draw(p){
  else if(turn<1){
   const rigid=page===0,f=sin(turn*PI)
   // Integrate the tangent from the spine to the fore-edge to keep paper length constant.
-  const segments=64,verts=[]
+  const segments=rigid?(gl?24:112):56,verts=[]
   for(let v=0;v<=1;v++){
    let x=0,z=rigid?.022:.002
    for(let k=0;k<=segments;k++){
@@ -221,17 +139,21 @@ function draw(p){
   const back=turn>.5
   const art=rigid?texture('cover'):texture('right',page-1)
   if(rigid){
-   for(let k=6;k>=1;k--)surface(texture('board'),(u,v)=>{
+   // Only the thin exposed edges of the board need filling.
+   const edge=(u,v,k)=>{
     const [x,y,z]=verts[Math.round(u*segments)*2+v]
-    return project(x-.006*k*f,y,z-.006*k*cos(PI*turn),.8)
-   },back,4)
+    return project(x-.036*k*f,y,z-.036*k*cos(PI*turn),.83)
+   }
+   const board=texture('board')
+   surface(board,(u,v)=>edge(1,v,u),back,2)
+   for(const side of [0,1])surface(board,(u,v)=>edge(u,side,v),back,4)
   }
   surface(art,(u,v)=>project(...verts[Math.round(u*segments)*2+v]),false,segments,texture('left',page))
  }
  const fade=clamp(1-p*3.6)
  intro.style.opacity=fade;intro.inert=!fade;intro.style.visibility=fade?'visible':'hidden'
- intro.style.translate=(-p*80)+'px 0'
- Object.assign(shadow.style,{width:width*(1+opened)+'px',height:height*.95+'px',top:(center-height*.39)+'px',left:(spine-opened*width)+'px'})
+ intro.style.translate=(-Math.min(1,p)*80)+'px 0'
+ shadow.style.transform='translate3d('+(spine-opened*width)+'px,'+(center-height*.39)+'px,0) scale('+width*(1+opened)/500+','+height*.95/600+')'
  step=Math.round(p)
  const settled=Math.abs(p-step)<.01
  go.hidden=!step||!settled
@@ -247,63 +169,77 @@ function draw(p){
  $('#prev').disabled=!step;$('#next').disabled=step===6
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let raf=0,previous=0,timer,anchor=0,flight=null
+// One critically damped motion for scrolling, settling and button navigation.
+// Keep the current velocity when input changes or the scroll direction reverses.
+let raf=0,previous=0,timer,anchor=0,target=0,velocity=0,settling=true
+const bounded=n=>Math.max(0,Math.min(6,n))
 function tick(now){
- const dt=Math.min(45,now-previous||16)
+ const dt=Math.max(.001,Math.min(.05,(now-previous)/1000))
  previous=now
- if(flight){
-  const t=clamp((now-flight.start)/flight.duration)
-  position=flight.from+(flight.to-flight.from)*smooth(t)
-  scrollTo(0,position*spacing)
-  if(t===1){position=anchor=flight.to;flight=null}
- }else{
-  const to=clamp(scrollY/(6*spacing))*6
-  position+=(to-position)*(reduced.matches?1:1-Math.exp(-dt/69))
-  if(Math.abs(position-to)<.001)position=to
+ const gap=position-target
+ const omega=settling?11:17
+ const decay=Math.exp(-omega*dt),v=velocity+omega*gap
+ let x=(gap+v*dt)*decay
+ velocity=(velocity-omega*v*dt)*decay
+ if(reduced.matches||Math.abs(x)<.00055&&Math.abs(velocity)<.016||gap*x<0){
+  x=0;velocity=0
  }
- draw(Math.max(0,Math.min(6,position)))
- raf=flight||Math.abs(scrollY/spacing-position)>.0015?requestAnimationFrame(tick):0
+ if(Math.abs(x-gap)>dt*3.8){
+  velocity=Math.sign(x-gap)*3.8
+  x=gap+velocity*dt
+ }
+ position=bounded(target+x)
+ draw(position)
+ if(x!==0){raf=requestAnimationFrame(tick);return}
+ raf=0
+ if(settling){
+  anchor=target
+  lastNative=target
+  if(Math.abs(scrollY-target*spacing)>.5){writing=target;scrollTo(0,target*spacing)}
+ }
 }
-function wake(){if(ready&&!raf){previous=performance.now();raf=requestAnimationFrame(tick)}}
+function wake(){if(ready&&!raf){previous=performance.now()-8;raf=requestAnimationFrame(tick)}}
 function turnTo(n){
- clearTimeout(timer);n=Math.max(0,Math.min(6,n))
- const diff=Math.abs(n-position)
- if(diff<.002||reduced.matches){
-  flight=null;anchor=position=n;scrollTo(0,n*spacing);if(ready)draw(n);return
- }
- flight={from:position,to:n,start:performance.now(),duration:Math.min(1750,220+diff*650)}
- wake()
+ clearTimeout(timer)
+ target=bounded(n);settling=true;wake()
 }
 function resize(){
- const current=ready?(flight?.to??Math.round(position)):0
- flight=null;w=innerWidth;h=innerHeight;small=w<=760||w<=h
- dpr=Math.min(2,devicePixelRatio,2200/Math.max(w,h))
+ const current=ready?Math.round(target):0
+ clearTimeout(timer);velocity=0;settling=true;target=current;w=innerWidth;h=innerHeight;small=w<=760||w<=h
+ dpr=Math.min(2,devicePixelRatio,1920/Math.max(w,h))
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
  if(gl){gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(viewport,w,h)}
  spacing=Math.round(Math.max(390,h*.77))
  document.body.style.height=(6*spacing+h)+'px'
- anchor=position=current;scrollTo(0,spacing*current)
+ lastNative=writing=anchor=position=current;scrollTo(0,spacing*current)
  if(ready)draw(current)
 }
-function interrupt(){
- if(flight){
-  flight=null;anchor=Math.round(position)
-  clearTimeout(timer);timer=setTimeout(()=>turnTo(Math.round(scrollY/spacing)),210)
- }
-}
-window.addEventListener('wheel',interrupt,{passive:true})
-window.addEventListener('touchstart',interrupt,{passive:true})
-window.addEventListener('scroll',()=>{
- if(!ready||flight||dialog.open)return
- const value=scrollY/spacing
- if(Math.abs(value-anchor)<.0015){clearTimeout(timer);wake();return}
- wake();clearTimeout(timer)
+let lastNative=0,writing=-1
+function follow(n){
+ clearTimeout(timer)
+ const delta=n-lastNative
+ lastNative=n
+ if(settling)anchor=Math.round(position)
+ const base=settling?position:target
+ target=bounded(base+delta)
+ settling=false
+ wake()
  timer=setTimeout(()=>{
-  const at=scrollY/spacing,diff=at-anchor
-  turnTo(Math.abs(diff)>.075&&Math.abs(diff)<1?anchor+Math.sign(diff):Math.round(at))
- },170)
+  const d=target-anchor
+  // A short wheel notch should complete a turn without pausing first.
+  const dest=Math.abs(d)>.04&&Math.abs(d)<1&&d*delta>0
+   ? anchor+Math.sign(d) : Math.round(target)
+  turnTo(dest)
+ },65)
+}
+window.addEventListener('scroll',()=>{
+ if(!ready||dialog.open)return
+ const value=bounded(scrollY/spacing)
+ if(Math.abs(value-writing)<.0015){writing=-1;lastNative=value;return}
+ writing=-1
+ follow(value)
 },{passive:true})
-function move(dir){turnTo((flight?.to??step)+dir)}
+function move(dir){turnTo((settling?target:step)+dir)}
 $('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1)
 $('#open').onclick=()=>turnTo(1)
 $('.logo').onclick=e=>{e.preventDefault();turnTo(0)}
@@ -334,6 +270,41 @@ resize()
 await document.fonts.ready
 ready=true;draw(0)
 if(!reduced.matches)canvas.animate([{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],{duration:650,easing:'ease-out'})
-let i=0
-function prepare(){texture('left',i);texture('right',i);if(++i<6)setTimeout(prepare,80)}
-setTimeout(prepare,70)
+// Paint the next spreads outside the input/render thread. Upload one face per idle slot.
+const jobs=[]
+for(let i=1;i<6;i++)jobs.push(['right',i],['left',i])
+let worker
+function enqueue(){
+ if(!jobs.length){worker?.terminate();return}
+ if(worker){worker.postMessage(jobs[0]);return}
+ idle(prepare)
+}
+function idle(fn){
+ if('requestIdleCallback' in window)requestIdleCallback(fn,{timeout:250})
+ else setTimeout(fn,50)
+}
+function prepare(){
+ if(!jobs.length)return
+ const [type,i]=jobs[0]
+ if(raf&&!worker){idle(prepare);return}
+ if(!raf)texture(type,i)
+ jobs.shift()
+ enqueue()
+}
+function fallback(){
+ worker?.terminate();worker=null
+ enqueue()
+}
+if(typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'){
+ try{
+  worker=new Worker(new URL('./paper.js',import.meta.url),{type:'module'})
+  worker.onerror=fallback
+  worker.onmessage=({data:{key,bitmap}})=>{
+   if(textures.has(key))bitmap.close()
+   else painted.set(key,bitmap)
+   if(raf)prepare()
+   else idle(prepare)
+  }
+ }catch{worker=null}
+}
+enqueue()
