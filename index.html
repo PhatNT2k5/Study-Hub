@@ -36,14 +36,39 @@ window.gtag=()=>{};
 .cat-slots a{display:grid;align-content:center;gap:1.1cqw;background:#1c3135;border:1px solid #ffffff24;border-radius:1cqw;text-align:center;color:#fff8e9;font:bold 1.7cqw monospace}
 .cat-slots a:before{content:"";margin:auto;width:3.2cqw;height:.65cqw;background:#76f5d0;border-radius:1cqw}
 .cat-slots a:nth-child(even):before{background:#ff896e}
-.cat-slots a{pointer-events:auto}.cat-slots a:hover,.cat-slots a:focus-visible{border-color:#76f5d0;background:#24504b}</style></head>
+.cat-slots a{pointer-events:auto}.cat-slots a:hover,.cat-slots a:focus-visible{border-color:#76f5d0;background:#24504b}#intro .section-text h2,#intro h2::first-line{color:#f6f1e7;line-height:1.08;letter-spacing:-.045em}
+#intro .heading-links{display:none!important}
+#site-header-content{padding-inline:5vw}
+#site-header .main-nav-link,#site-header #animatorkit-link,#intro .learn-more{font:500 16px Arial;text-transform:none;letter-spacing:0;color:#f6f1e7}
+#site-header #animatorkit-link{border:1px solid #eee;border-radius:8px;padding:11px 16px;height:auto;background:none}
+#intro .cluster{display:flex;align-items:center;gap:20px}
+#intro .learn-more{padding:0;background:none;border:none;text-decoration:underline;text-underline-offset:5px}
+#intro .learn-more-arrows{display:none}
+#intro .pick,.feature-section[style*="--ink"] .feature-links li:first-child a{background:var(--ink,#71efd3);color:#0d2427;border-radius:10px;padding:0 22px;display:inline-flex;align-items:center;height:48px;font:600 16px Arial;letter-spacing:0;text-transform:none;text-decoration:none}
+#intro .pick{background:#71efd3!important;opacity:1!important}#intro .pick:hover,.feature-links li:first-child a:hover{filter:brightness(1.13)}
+.feature-section .section-text-heading h2{color:var(--ink,inherit)}
+.feature-section .feature-links li:first-child svg{display:none}
+#meter{position:fixed;bottom:24px;right:5vw;z-index:40;background:#292925ed;color:#f6f1e7;padding:13px 15px;border-radius:10px;width:280px;font:600 13px monospace;pointer-events:none}
+#meter div{margin-top:8px;height:20px;position:relative;background:repeating-linear-gradient(90deg,#686861 0 1px,transparent 1px 5px) bottom/100% 55% no-repeat}
+#meter i,#meter b{position:absolute;width:3px;bottom:0;height:17px;border-radius:3px}
+#meter b{background:white;height:22px}
+@media(min-width:1200px){
+#intro .section-content{display:flex;align-items:center;justify-content:flex-start;padding-top:0}
+#intro .section-text{width:32vw;max-width:490px}
+#intro .section-text h2{font-size:min(5.15vw,86px);margin-bottom:24px}
+#intro .section-text p{max-width:100%;font-size:18px;line-height:1.55;text-wrap:pretty;color:#bdbab2;margin-bottom:32px}
+#intro .cluster{position:static;translate:none}
+#engine{translate:var(--offset,9vw) 0;filter:var(--tone,none);mask-image:linear-gradient(90deg,transparent,#000 calc(var(--offset,9vw)*1.8))}
+}
+@media(max-width:1199px){#meter{display:none}#intro .pick,#intro .learn-more{font-size:14px}#intro .pick{padding:0 14px;height:40px}#intro .cluster{gap:12px}}
+</style></head>
 <body data-template="home" class="blended-header transparent-header">
   <div class="page">
     <header id="site-header" class="layout-container text-ui ui-overlay">
   <div id="site-header-content">
     <h1 class="heading-logo header-logo">
       <a href="/">
-        <svg viewBox="0 0 580 118" aria-label="Phát Study"><text x="15" y="90" font-size="101" fill="currentColor" font-family="Arial" font-style="italic" font-weight="900" letter-spacing="-6">phát<tspan font-weight="400">study</tspan><tspan fill="#ff504b">.</tspan></text></svg>        <span>Phát Study</span>
+        <svg viewBox="0 0 580 118" aria-label="Phát Study"><text x="0" y="90" style="text-transform:none" font-size="98" fill="#f6f1e7" font-family="Arial" font-weight="700">Phát Study</text></svg>        <span>Phát Study</span>
       </a>
       <label id="docs-versions" class="ui-select ui-input">
         <select class="ui-input" name="docs-versions" aria-label="Anime.js versions">
@@ -54,7 +79,7 @@ window.gtag=()=>{};
       </label>
     </h1>
     <nav id="site-menu">
-      <ul><li><a class="main-nav-link" href="https://github.com/PhatNT2k5/Study-Hub">GitHub</a></li><li><a id="animatorkit-link" class="ui-input ui-button ui-rainbow ui-compact" href="#courses">Môn học ↗</a></li></ul>
+      <ul><li><a class="main-nav-link" href="https://github.com/PhatNT2k5/Study-Hub">GitHub</a></li><li><a id="animatorkit-link" class="ui-input ui-button  ui-compact" href="#courses">Môn học</a></li></ul>
     </nav>
     <button id="toggle-site-menu" class="ui-input" title="Toggle site menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
   <g fill="currentColor">
@@ -146,8 +171,8 @@ window.gtag=()=>{};
           <p>Sáu môn học tại FPT. Chọn môn để ôn theo chương, luyện đề và thi thử.</p>
           <div class="cluster gap-3">
             <pre class="ui-command ui-compact"><code>Phát Study</code></pre>
-            <learn-more-button>
-  <button class="learn-more ui-input ui-button ui-outline text-ui ui-compact">Khám phá <span class="learn-more-arrows"><span class="learn-more-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
+            <a class="pick" href="#courses">Chọn môn</a><learn-more-button>
+  <button class="learn-more ui-input ui-button ui-outline text-ui ui-compact">Khám phá bên trong<span class="learn-more-arrows"><span class="learn-more-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
   <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.5 9.75 12 14.25 16.5 9.75"/>
 </svg>
 </span><span class="learn-more-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
@@ -200,7 +225,7 @@ window.gtag=()=>{};
   </section>
 
   <section id="features-gallery" data-label="FEATURES">
-            <section id="clockwork" class="section section-gutter feature-section formatted-text color-timeline" data-chapter="clockwork" data-demo="clockwork">
+            <section style="--ink:#ffcb58" id="clockwork" class="section section-gutter feature-section formatted-text color-timeline" data-chapter="clockwork" data-demo="clockwork">
       <div class="section-content">
           <div class="section-text">
             <div class="section-text-heading">
@@ -221,7 +246,7 @@ window.gtag=()=>{};
           </div>
       </div>
     </section>
-        <section id="staggering" class="section section-gutter feature-section formatted-text color-utils" data-chapter="staggering" data-demo="staggering">
+        <section style="--ink:#63aaff" id="staggering" class="section section-gutter feature-section formatted-text color-utils" data-chapter="staggering" data-demo="staggering">
       <div class="section-content">
           <div class="section-text">
             <div class="section-text-heading">
@@ -242,7 +267,7 @@ window.gtag=()=>{};
           </div>
       </div>
     </section>
-        <section id="scroll" class="section section-gutter feature-section formatted-text color-events" data-chapter="scroll" data-demo="scroll">
+        <section style="--ink:#6ceacb" id="scroll" class="section section-gutter feature-section formatted-text color-events" data-chapter="scroll" data-demo="scroll">
       <div class="section-content">
           <div class="section-text">
             <div class="section-text-heading">
@@ -263,7 +288,7 @@ window.gtag=()=>{};
           </div>
       </div>
     </section>
-        <section id="layout" class="section section-gutter feature-section formatted-text color-layout" data-chapter="layout" data-demo="layout">
+        <section style="--ink:#a3dc68" id="layout" class="section section-gutter feature-section formatted-text color-layout" data-chapter="layout" data-demo="layout">
       <div class="section-content">
           <div class="section-text">
             <div class="section-text-heading">
@@ -284,7 +309,7 @@ window.gtag=()=>{};
           </div>
       </div>
     </section>
-        <section id="text" class="section section-gutter feature-section formatted-text color-text" data-chapter="text" data-demo="text">
+        <section style="--ink:#c3a1ff" id="text" class="section section-gutter feature-section formatted-text color-text" data-chapter="text" data-demo="text">
       <div class="section-content">
           <div class="section-text">
             <div class="section-text-heading">
@@ -305,7 +330,7 @@ window.gtag=()=>{};
           </div>
       </div>
     </section>
-        <section id="svgUtils" class="section section-gutter feature-section formatted-text color-svg" data-chapter="svgUtils" data-demo="svgUtils">
+        <section style="--ink:#ff9265" id="svgUtils" class="section section-gutter feature-section formatted-text color-svg" data-chapter="svgUtils" data-demo="svgUtils">
       <div class="section-content">
           <div class="section-text">
             <div class="section-text-heading">
@@ -569,7 +594,7 @@ AID301c</code></pre>
     </div>
   </div>
   <footer id="site-footer" class="layout-container text-ui" data-color="fg">
-  <div id="site-footer-content"><div class="footer-row"><a href="#courses">Phát Study · Môn học ↗</a><a href="https://github.com/PhatNT2k5/Study-Hub">GitHub ↗</a><a href="https://animejs.com/">Animation by Anime.js ↗</a></div></div></footer>
+  <div id="site-footer-content"><div class="footer-row"><a href="#courses">Phát Study · Môn học</a><a href="https://github.com/PhatNT2k5/Study-Hub">GitHub ↗</a><a href="https://animejs.com/">Animation by Anime.js ↗</a></div></div></footer>
 </main>
   </div>
 <dialog id="courses"><form method="dialog">CHỌN MÔN HỌC<button aria-label="Đóng">×</button></form><a href="https://vnr202-ontap-fpt.vercel.app/"><b>VNR202</b>Lịch sử Đảng Cộng sản Việt Nam ↗</a><a href="https://hcm202-ontap-psi.vercel.app/"><b>HCM202</b>Tư tưởng Hồ Chí Minh ↗</a><a href="https://mln122-on.vercel.app/"><b>MLN122</b>Kinh tế chính trị Mác – Lênin ↗</a><a href="https://imp302-fpt-ontap.vercel.app/"><b>IMP302</b>Xử lý ảnh ↗</a><a href="https://rel301m-fpt-on-tap.vercel.app/"><b>REL301m</b>Học tăng cường ↗</a><a href="https://aid301c-ontap.vercel.app/"><b>AID301c</b>Luyện đề FE ↗</a></dialog><script>
@@ -590,5 +615,34 @@ document.addEventListener("click",e=>{
  const a=e.target.closest('a[href="#courses"]')
  if(a){e.preventDefault();e.stopImmediatePropagation();document.getElementById("courses").showModal()}
 },true)
-</script><script type="module">import "/assets/js/home.js"</script></body>
+</script><script type="module">import "/assets/js/home.js"</script><aside id="meter" aria-hidden="true"><span>Mở đầu</span><div><b></b></div></aside>
+<script>
+(()=>{
+ const meter=document.querySelector('#meter'),bar=meter.querySelector('div'),cursor=bar.firstChild,engine=document.querySelector('#engine')
+ const marks=['intro','clockwork','staggering','scroll','layout','text','svgUtils','adapter','responsive'].map((id,i)=>{
+ const section=document.getElementById(id),dot=document.createElement('i')
+ dot.style.background=section.style.getPropertyValue('--ink')||'#ff765e'
+ bar.prepend(dot)
+ return {section,dot,title:i?section.querySelector('h2').textContent:'Mở đầu'}
+ })
+ let max
+ function measure(){
+ max=Math.max(1,document.documentElement.scrollHeight-innerHeight)
+ for(const m of marks){m.start=Math.max(0,m.section.getBoundingClientRect().top+scrollY-innerHeight*.35);m.dot.style.left=Math.min(100,100*m.start/max)+'%'}
+ draw()
+ }
+ function draw(){
+ const t=Math.max(0,1-scrollY/innerHeight)
+ if(engine){engine.style.setProperty('--offset',9*t*t+'vw');engine.style.setProperty('--tone',t?'saturate('+(1+.28*t)+') sepia('+(.09*t)+')':'none')}
+ cursor.style.left=100*scrollY/max+'%'
+ const title=marks.filter(m=>m.start<=scrollY+1).pop()?.title||'Mở đầu'
+ if(meter.firstChild.textContent!==title)meter.firstChild.textContent=title
+ }
+ addEventListener('scroll',draw,{passive:true})
+ addEventListener('resize',measure)
+ new ResizeObserver(measure).observe(document.body)
+ measure()
+})()
+</script>
+</body>
 </html>
