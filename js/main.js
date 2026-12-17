@@ -14,7 +14,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const calm = { matches: (() => { try { return localStorage.getItem('calm') === '1' } catch { return false } })() }
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), { PI } = Math
-const view = $('#view'), sections = $$('main > section'), HERO = 0, PARTS = 2, FIRST = 4, GROUPS = 10, RHYTHM = 11, END = 12
+const view = $('#view'), sections = $$('main > section'), HERO = 0, PARTS = 2, FIRST = 4, GROUPS = 10, RHYTHM = 11, END = 12, DONATE = 13
 const MINUTES = [10, 5, 10, 20, 5, 10]
 const memory = { get: () => { try { return localStorage.getItem('last-course') } catch { } }, set: v => { try { localStorage.setItem('last-course', v) } catch { } } }
 const last = courses.find(c => c.code === memory.get())
@@ -86,6 +86,9 @@ function build() {
     .add(panels, { out: 0, turn: 0, duration: .4 * S, ease: 'out(2.4)' }, stagger(.03 * S, { start: (R + .94) * S }))
     .add(root, { x: N ? 0 : 2.9, y: N ? 1.35 : -.1, s: N ? 1 : 1.04, rx: .12, ry: -2 * PI - .5, pivot: 1, duration: .74 * S, ease: 'out(1.8)' }, (R + .9) * S)
     .add(page, { purr: 1, duration: .4 * S }, (END + .14) * S)
+  // Ủng hộ: mèo quay thẳng mặt, tiến sát lại để quét được mã trên màn hình
+  tl.add(page, { purr: 0, duration: .2 * S }, (END + .72) * S)
+    .add(root, { x: N ? 0 : 2.35, y: N ? 1 : -.6, s: N ? 1.22 : 1.28, rx: 0, ry: -2 * PI, pivot: 0, duration: .72 * S }, (END + .7) * S)
   tl.seek(0)
 }
 
@@ -129,10 +132,10 @@ function axis(y) {
   return i + clamp((m - tops[i]) / (tops[i + 1] - tops[i]))
 }
 // Thước chia phần của sáu môn rộng hơn để dễ bấm
-const WEIGHT = [.8, .8, 1, .5, 2, 2, 2, 2, 2, 2, 1.6, 1.6, .8], TOTAL = WEIGHT.reduce((a, b) => a + b) - .4
+const WEIGHT = [.8, .8, 1, .5, 2, 2, 2, 2, 2, 2, 1.6, 1.6, .8, .8], TOTAL = WEIGHT.reduce((a, b) => a + b) - .4
 const gaugeAt = a => { let sum = -.4; const i = Math.floor(a); for (let k = 0; k < i; k++) sum += WEIGHT[k] ?? 0; return clamp((sum + (WEIGHT[i] ?? 0) * (a - i)) / (TOTAL - .32)) }
-const station = () => { const i = Math.min(END, Math.floor(axis(scrollY))); return i === 1 ? PARTS : i === 3 ? FIRST : i }
-const LENGTH = [11, 9, 10, 9, 11, 9, 9] // số giây mỗi cảnh tự chạy hết một lượt nếu không cuộn
+const station = () => { const i = Math.min(DONATE, Math.floor(axis(scrollY))); return i === 1 ? PARTS : i === 3 ? FIRST : i }
+const LENGTH = [11, 9, 10, 9, 11, 9, 9, 1.6] // số giây mỗi cảnh tự chạy hết một lượt nếu không cuộn
 const film = { index: -1, p: 0, iris: 0, hold: 0, shut: false }
 let here = 0, at = 0, speed = 0, veil = null, cover = 1
 // Cảnh trong màn hình luôn tự chạy; cuộn tới thì tua thêm, cuộn lùi thì tua lại
@@ -146,15 +149,16 @@ function play(dt, moved) {
   else {
     f.iris = Math.min(1, f.iris + dt / .36)
     f.p = clamp(f.p + dt / LENGTH[c] + clamp(moved, -.2, .2) * .7, .02, 1)
-    if (f.p === 1) { if ((f.hold += dt) > 2) { f.shut = true; f.hold = 0 } } else f.hold = 0
+    if (f.p === 1 && c !== 7) { // mã QR thì giữ nguyên, không lặp
+      if ((f.hold += dt) > 2) { f.shut = true; f.hold = 0 } } else f.hold = 0
   }
 }
-const chapterAt = a => { const i = Math.floor(a) - FIRST; return i >= 0 && i <= GROUPS - FIRST ? i : -1 }
+const chapterAt = a => { const i = Math.floor(a) - FIRST; if (i === DONATE - FIRST) return 7; return i >= 0 && i <= GROUPS - FIRST ? i : -1 }
 
 // ---------- Vẽ ----------
 const screen = new Screen(), pointer = { x: 0, y: 0, sx: 0, sy: 0 }, press = { A: 0, B: 0, pad: 0 }
 const paper = $('#paper'), partsPin = $('.parts .pin'), rhythmPin = $('.rhythm .pin'), tags = $$('#tags a'), floats = $$('#floats span'), bars = $$('#bars u'), list = $$('#steps li'), minutes = $('#minutes'), head = $('#head'), where = $('#where')
-const leads = tags.map(() => { const p = $('#leads').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')); p.setAttribute('pathLength', 1); return p }), size = { tags: [], floats: [] }, texts = $$('.hero .text, .chapter .text, .end .text'), home = [HERO, 4, 5, 6, 7, 8, 9, 10, END]
+const leads = tags.map(() => { const p = $('#leads').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')); p.setAttribute('pathLength', 1); return p }), size = { tags: [], floats: [] }, texts = $$('.hero .text, .chapter .text, .end .text, .donate .text'), home = [HERO, 4, 5, 6, 7, 8, 9, 10, END, DONATE]
 const header = $('header')
 texts.forEach(el => [...el.children].forEach((k, i) => k.style.setProperty('--i', i)))
 let stage = null, flat = null, raf = 0, before = 0, time = 0, pos = .5, drawn = false, light = false, labelNow = ''
@@ -174,13 +178,13 @@ function frame(now) {
     speed = (speed - w * q) * e; at = scrollY + (d + q) * e
     if (Math.abs(at - scrollY) < .05 && Math.abs(speed) < 1) { at = scrollY; speed = 0 }
   }
-  pos = axis(at); here = Math.min(END, Math.floor(pos))
-  if (still) Object.assign(film, { index: chapterAt(pos), p: .8, iris: 1 }); else play(dt, pos - was)
+  pos = axis(at); here = Math.min(DONATE, Math.floor(pos))
+  if (still) Object.assign(film, { index: chapterAt(pos), p: here === DONATE ? 1 : .8, iris: 1 }); else play(dt, pos - was)
   if (stage) fade(view, cover)
   tl.seek(pos * 1000)
   for (const k of ['x', 'y']) pointer['s' + k] = still ? 0 : damp(pointer['s' + k], pointer[k], 6, dt)
   mood.x = pointer.sx; mood.y = pointer.sy; mood.happy = Math.max(0, mood.happy - dt); mood.purr = page.purr; mood.level = clamp(scrollY / maxY)
-  const c = here >= FIRST && here <= GROUPS ? here - FIRST : -1; if (pos > END + .25) mood.happy = .2
+  const c = here === DONATE ? 7 : here >= FIRST && here <= GROUPS ? here - FIRST : -1; if (pos > END + .25 && pos < DONATE) mood.happy = .2
   screen.draw(time, film.index, film.p, film.iris)
   if (stage) { pose(dt); stage.root.updateWorldMatrix(true, true) }
   dom(c)
@@ -191,11 +195,11 @@ function frame(now) {
 function pose(dt) {
   const s = stage, r = s.root, idle = calm.matches ? 0 : 1
   s.fit.scale.setScalar(s.zoom)
-  const up = Math.max(0, scrollY - tops[END]) * 7 / H // ở cuối trang máy trôi lên cùng nội dung
+  const up = Math.max(0, scrollY - tops[DONATE]) * 7 / H // ở cuối trang máy trôi lên cùng nội dung
   r.position.set(root.x * s.spread, (root.y + up + Math.sin(time * .8) * .035 * idle) / (narrow ? s.zoom : 1), 0); r.scale.setScalar(root.s)
   // Trong các chương, máy quay qua quay lại và gật nhẹ suốt quãng cuộn, lệch pha nhau nên không lúc nào đứng
   const c = pos - FIRST, k = clamp(c * 3 + .4) * clamp((6.8 - c) * 3)
-  r.rotation.set(root.rx + pointer.sy * .05 + Math.sin(c * PI * 2) * .075 * k, root.ry - Math.cos(c * PI) * .3 * k + pointer.sx * .09 + Math.sin(time * .6) * .03, root.rz + Math.sin(c * PI) * .03 * k, 'ZXY')
+  r.rotation.set(root.rx + pointer.sy * .05 + Math.sin(c * PI * 2) * .075 * k, root.ry - Math.cos(c * PI) * .3 * k + (pointer.sx * .09 + Math.sin(time * .6) * .03) * (here === DONATE ? .25 : 1), root.rz + Math.sin(c * PI) * .03 * k, 'ZXY')
   s.inner.position.z = root.pivot
   if (intro.on) { // từ giữa màn hình, nhìn thẳng, tiến tới và nghiêng vào tư thế trang đầu
     const m = intro.pose, n = 1 - m, S = narrow ? .75 : .66
@@ -245,12 +249,13 @@ function dom(c) {
     if (stage && !narrow) floats.forEach((el, i) => { const [x, y] = stage.project(stage.layers[i + 2], 0, -2.05, 0); el.style.transform = `translate(${x - size.floats[i] / 2}px,${y}px)`; fade(el, clamp((Math.abs(layers[i + 2].x) - 2.9) / .6)) })
   }
   // Chữ trôi theo trang; tới lượt thì sáng lên và mở phần mô tả, nền sáng thì ẩn
-  texts.forEach((el, i) => { const on = here === home[i] && page.paper < .12, off = page.paper >= .12; if (el._on !== on) { el._on = on; el.classList.toggle('on', on) } if (el._off !== off) { el._off = off; el.classList.toggle('off', off) } })
+  texts.forEach((el, i) => { const on = here === home[i] && page.paper < .12, off = page.paper >= .12 || (narrow && home[i] === END && pos > END + .73); // điện thoại: danh sách ẩn trước khi trôi đè lên mèo
+    if (el._on !== on) { el._on = on; el.classList.toggle('on', on) } if (el._off !== off) { el._off = off; el.classList.toggle('off', off) } })
   if (flat) fade(flat, page.parts > .5 || page.rhythm > .5 ? 0 : cover)
-  const up = Math.max(0, scrollY - tops[END]); if (header._u !== up) { header._u = up; header.style.transform = up ? `translateY(${-up}px)` : '' }
+  const up = Math.max(0, scrollY - tops[DONATE]); if (header._u !== up) { header._u = up; header.style.transform = up ? `translateY(${-up}px)` : '' }
   const top = scrollY < H * .12; if (header._top !== top) { header._top = top; header.classList.toggle('scrolled', !top) }
   head.style.transform = `translateX(${gaugeAt(pos) * size.ruler}px)`
-  const a = here, text = c >= 0 && c < 6 ? courses[c].code : c === 6 ? 'Theo nhóm' : a < 1 ? 'Mở đầu' : a < FIRST ? 'Bên trong' : a === RHYTHM ? 'Nhịp ôn' : 'Chọn môn'
+  const a = here, text = c >= 0 && c < 6 ? courses[c].code : c === 6 ? 'Theo nhóm' : c === 7 ? 'Ủng hộ' : a < 1 ? 'Mở đầu' : a < FIRST ? 'Bên trong' : a === RHYTHM ? 'Nhịp ôn' : 'Chọn môn'
   if (text !== labelNow) where.textContent = labelNow = text
 }
 // Máy yếu: khung hình chậm đều thì giảm độ phân giải, rồi tắt bóng đổ
@@ -273,27 +278,31 @@ function meter(dt) {
 // ---------- Điều hướng ----------
 function goTo(i) { // tới giữa phần thứ i
   i = clamp(i, 0, sections.length - 1)
-  const inner = { [PARTS]: .5, [RHYTHM]: .28, [HERO]: 0, [END]: .5 }[i] ?? .45, top = Math.round(i ? tops[i] + (tops[i + 1] - tops[i]) * inner - H / 2 : 0)
+  const inner = { [PARTS]: .5, [RHYTHM]: .28, [HERO]: 0, [END]: .5, [DONATE]: .5 }[i] ?? .45, top = Math.round(i ? tops[i] + (tops[i + 1] - tops[i]) * inner - H / 2 : 0)
   if (!calm.matches && Math.abs(axis(top) - axis(scrollY)) > 2.2) { veil = top; wake() } else scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' })
 }
 for (const e of ['wheel', 'touchstart']) addEventListener(e, () => { if (cover > .5) veil = null }, { passive: true })
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const i = sections.findIndex(s => '#' + s.id === a.hash); if (a.hash === '#top' || i >= 0) { e.preventDefault(); goTo(Math.max(0, i)) } }))
 $$('a[data-course]').forEach(a => a.addEventListener('click', () => memory.set(courses[a.dataset.course - 1].code)))
-const stops = [HERO, PARTS, ...Array.from({ length: 7 }, (_, i) => FIRST + i), RHYTHM, END]
-const move = d => { const now = station(); goTo(d > 0 ? stops.find(s => s > now) ?? END : [...stops].reverse().find(s => s < now) ?? 0); press.pad = d }
+const stops = [HERO, PARTS, ...Array.from({ length: 7 }, (_, i) => FIRST + i), RHYTHM, END, DONATE]
+const move = d => { const now = station(); goTo(d > 0 ? stops.find(s => s > now) ?? DONATE : [...stops].reverse().find(s => s < now) ?? 0); press.pad = d }
 addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); move(d) } })
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { pointer.x = clamp(e.clientX / W * 2 - 1, -1, 1); pointer.y = clamp(e.clientY / H * 2 - 1, -1, 1) } }, { passive: true })
 let hover = 0
 view.addEventListener('pointermove', e => { if (!stage || e.timeStamp - hover < 60) return; hover = e.timeStamp; const t = stage.hit(e.clientX, e.clientY); view.classList.toggle('hot', !!t && t !== 'cat') }, { passive: true })
 view.addEventListener('click', e => {
   const t = stage?.hit(e.clientX, e.clientY), c = chapterAt(here)
-  if (t === 'A') { press.A = 1; if (c >= 0 && c < 6) { memory.set(courses[c].code); setTimeout(() => { location.href = courses[c].url }, 200) } else goTo(c === 6 ? END : here < FIRST ? FIRST : END) }
+  if (c === 7 && (t === 'screen' || t === 'A')) { press.A = t === 'A' ? 1 : 0; qrBox.showModal() }
+  else if (t === 'A') { press.A = 1; if (c >= 0 && c < 6) { memory.set(courses[c].code); setTimeout(() => { location.href = courses[c].url }, 200) } else goTo(c === 6 ? END : here < FIRST ? FIRST : END) }
   else if (t === 'B') { press.B = 1; goTo(0) }
   else if (t === 'prev' || t === 'next') move(t === 'next' ? 1 : -1)
   else if (t) mood.happy = 1.2
   wake()
 })
 
+const qrBox = $('#qr')
+$('#qr-open').addEventListener('click', () => qrBox.showModal())
+qrBox.addEventListener('click', e => { if (e.target === qrBox || e.target.closest('button')) qrBox.close() })
 const still = $('#still')
 const setCalm = v => { calm.matches = v; document.documentElement.toggleAttribute('data-calm', v); still.textContent = v ? 'Bật chuyển động' : 'Tắt chuyển động'; still.setAttribute('aria-pressed', v); try { localStorage.setItem('calm', v ? '1' : '0') } catch { } wake() }
 still.addEventListener('click', () => setCalm(!calm.matches))
@@ -323,7 +332,7 @@ async function start() {
   if (intro.on && stage && !calm.matches) buildIntro(); else { intro.on = false; document.documentElement.removeAttribute('data-intro') }
   if (stage) { stage.light(intro.on ? 0 : 1); stage.renderer.compile(stage.scene, stage.camera) }
   if (calm.matches) setCalm(true)
-  layout(); at = scrollY; pos = axis(at); here = Math.min(END, Math.floor(pos))
+  layout(); at = scrollY; pos = axis(at); here = Math.min(DONATE, Math.floor(pos))
   addEventListener('resize', layout); new ResizeObserver(layout).observe($('main'))
   addEventListener('scroll', wake, { passive: true }); document.addEventListener('visibilitychange', wake)
   ;(window.requestIdleCallback ?? setTimeout)(() => screen.prepare())
