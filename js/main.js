@@ -335,7 +335,7 @@ async function start() {
   layout(); at = scrollY; pos = axis(at); here = Math.min(DONATE, Math.floor(pos))
   addEventListener('resize', layout); new ResizeObserver(layout).observe($('main'))
   addEventListener('scroll', wake, { passive: true }); document.addEventListener('visibilitychange', wake)
-  ;(window.requestIdleCallback ?? setTimeout)(() => screen.prepare())
+  ;(window.requestIdleCallback ?? setTimeout)(() => screen.prepare().then(wake), { timeout: 2500 })
   document.documentElement.dataset.ready = ''
 }
 start()

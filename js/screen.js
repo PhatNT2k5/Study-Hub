@@ -216,26 +216,24 @@ function groups(p, t) {
 }
 
 // ---------- Ủng hộ: mã QR thật, quét được ngay trên màn hình ----------
+let beg // tấm 8×6 khung hình mèo, giải nén sẵn lúc rảnh
 function donate(p, t) {
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H)
   const n = qr.length, m = 10, x0 = 34, y0 = (H - n * m) / 2
   g.fillStyle = '#0b1a21'
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (qr[j][i] === '1' && (p >= 1 || hypot(i - n / 2, j - n / 2) / 30 + noise(i * 7 + j * 13) * .25 < p * 1.25)) g.fillRect(x0 + i * m, y0 + j * m, m, m)
-  // mèo mắt long lanh ôm bát xin tiền
-  const cx = 546, bob = sin(t * 2.2) * 4, look = sin(t * .9) * 3
-  g.fillStyle = '#efe0c4'; g.strokeStyle = '#0b1a21'; g.lineWidth = 6; g.lineJoin = 'round'
-  g.beginPath(); g.moveTo(cx - 62, 178 + bob); g.lineTo(cx - 54, 88 + bob); g.lineTo(cx - 22, 116 + bob); g.lineTo(cx + 22, 116 + bob); g.lineTo(cx + 54, 88 + bob); g.lineTo(cx + 62, 178 + bob); g.quadraticCurveTo(cx + 60, 232 + bob, cx, 232 + bob); g.quadraticCurveTo(cx - 60, 232 + bob, cx - 62, 178 + bob); g.closePath(); g.fill(); g.stroke()
-  for (const s of [-1, 1]) { dot(cx + s * 28, 168 + bob, 19, '#0b1a21'); dot(cx + s * 28 - 5 + look, 160 + bob, 7, '#fff'); dot(cx + s * 28 + 7 + look, 176 + bob, 3.5, '#fff'); pill(cx + s * 47, 198 + bob, 16, 7, CORAL) }
-  g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(cx - 7, 200 + bob, 7, 0, PI); g.moveTo(cx + 14, 200 + bob); g.arc(cx + 7, 200 + bob, 7, 0, PI); g.stroke()
-  for (let k = 0; k < 2; k++) { const u = (t * .55 + k / 2) % 1, y = lerp(250, 338, u * u); g.globalAlpha = clamp(u * 6) * clamp((1 - u) * 8); dot(cx + (k ? 16 : -14), y, 13, '#b5831a'); dot(cx + (k ? 16 : -14), y, 10, '#ffd93b'); g.globalAlpha = 1 }
-  g.fillStyle = CORAL; g.beginPath(); g.moveTo(cx - 60, 334); g.lineTo(cx + 60, 334); g.quadraticCurveTo(cx + 52, 396, cx, 396); g.quadraticCurveTo(cx - 52, 396, cx - 60, 334); g.fill(); pill(cx, 334, 132, 14, '#0b1a21')
-  label('Xin đi mà', cx, 438, 29, '#0b1a21')
+  // mèo ôm bát xin tiền, 48 khung dựng sẵn bằng tools/meo.mjs. Chuyển động chậm thì hòa hai khung cho mịn
+  if (beg) {
+    const f = t / 3.4 % 1 * 48, i = floor(f), cell = k => g.drawImage(beg, k % 8 * 252, floor(k / 8) * 336, 252, 336, 413, 74, 210, 280)
+    cell(i); g.globalAlpha = f - i; cell((i + 1) % 48); g.globalAlpha = 1
+  }
+  label('Xin đi mà', 515, 396, 31, '#0b1a21')
 }
 
 const scenes = [vnr, hcm, mln, imp, rel, aid, groups, donate]
 export class Screen {
   canvas = Object.assign(document.createElement('canvas'), { width: W * SCALE, height: H * SCALE }); #ctx = this.canvas.getContext('2d')
-  prepare() { const o = g; makePhoto(); g = o } // tính sẵn ảnh lọc biên lúc rảnh, khỏi khựng khi cuộn tới
+  prepare() { const o = g; makePhoto(); g = o; const m = new Image(); m.src = 'img/meo.webp'; return m.decode().then(() => createImageBitmap(m)).then(b => beg = b, () => {}) } // tính sẵn ảnh lọc biên lúc rảnh, khỏi khựng khi cuộn tới
   // index: cảnh đang chạy (-1 là mặt mèo), p: tiến độ 0..1 của cảnh, iris: độ mở 0..1
   draw(t, index, p, iris) {
     g = this.#ctx; g.setTransform(SCALE, 0, 0, SCALE, 0, 0); g.globalAlpha = 1; g.fillStyle = BG; g.fillRect(0, 0, W, H)
