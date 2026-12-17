@@ -2,7 +2,7 @@
 export class Surface {
   domElement=document.createElement('canvas')
   setSize(w,h){
-    const s=Math.min(1.5,1100/Math.max(w,h))
+    const s=Math.min(1.5,1440/Math.max(w,h))
     this.domElement.width=Math.max(1,Math.round(w*s))
     this.domElement.height=Math.max(1,Math.round(h*s))
     Object.assign(this.domElement.style,{width:w+'px',height:h+'px'})
@@ -54,7 +54,7 @@ export class Software {
         v[i+2]=d>0?(m[2]*x+m[6]*y+m[10]*z+m[14])/d:3
         left=Math.min(left,X);right=Math.max(right,X);top=Math.min(top,Y);bottom=Math.max(bottom,Y)
       }
-      if(right<=left||bottom<=top)continue
+      if(right<=left||bottom<=top||right<0||left>=w||bottom<0||top>=h)continue
       const n=g.attributes.normal.array,M=obj.matrixWorld.elements
       const inv=1/(Math.hypot(M[0],M[1],M[2])||1)
       for(let i=0;i<idx.length;i+=3){
@@ -66,7 +66,7 @@ export class Software {
         const dz=((v[b+2]-v[a+2])*ey-(v[c+2]-v[a+2])*dy)/area
         const nx=n[a],ny=n[a+1],nz=n[a+2]
         const light=((M[1]*nx+M[5]*ny+M[9]*nz)*.75+(M[2]*nx+M[6]*ny+M[10]*nz)*.56-(M[0]*nx+M[4]*ny+M[8]*nz)*.34)*inv
-        const l=Math.min(244,123+156*Math.max(0,light)),spec=light>.94?10:0
+        const l=key==="eyes"||colors[a+1]>.91&&colors[a]<.51?255:Math.min(244,154+142*Math.max(0,light)),spec=light>.94&&l<255?10:0
         const color=0xff000000|(colors[a]*l+spec)|((colors[a+1]*l+spec)<<8)|((colors[a+2]*l+spec)<<16)
         if(v[a+1]>v[b+1]){let t=a;a=b;b=t}
         if(v[b+1]>v[c+1]){let t=b;b=c;c=t}

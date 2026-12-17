@@ -1,76 +1,594 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Phát Study — Sổ ôn tập FPT</title>
-<meta name="description" content="Lật từng trang để ôn tập VNR202, HCM202, MLN122, IMP302, REL301m và AID301c.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="darkreader-lock">
+  <link rel="icon" href="/cards/0.svg">
+  <title>Phát Study · Kho ôn tập FPT</title><meta name="description" content="Sáu môn học, một kho ôn tập của Phát."><script>
+window.gtag=()=>{};
+  window.paths = {
+    assets: '/assets/',
+    demos: 'https://animejs.com/documentation-demos',
+    'easings': '/assets/json/easings.json',
+    'sponsors': 'https://animejs.com/sponsors',
+    'github-sponsors': '/assets/json/sponsors.json',
+  };
+</script>
+                <link href="/assets/css/core.css?v=1796749154" rel="stylesheet">  <link href="/assets/css/home.css?v=1796390865" rel="stylesheet"><style>
+#site-menu ul{display:flex;gap:1rem}#site-menu li{display:flex!important}
+#courses{background:#1e1e1c;color:#fff;width:min(94vw,580px);border:1px solid #555;border-radius:16px;padding:24px;margin:auto;z-index:99999}
+#courses::backdrop{background:#000b}#courses a,#courses form{display:flex;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid #fff2;font:16px Arial;color:white}#courses b{min-width:88px;color:#ff866d}#courses button{margin-left:auto;color:white;font:22px Arial;cursor:pointer}#courses a:hover{color:#ffc7a8}
+.sponsor-tiers a{display:block;padding:8px}pre[data-card] code{white-space:pre-wrap}
+[data-card="sponsors"]{visibility:hidden}
+
+#intro pre.ui-command,.editor-dock-time,.editor-dock-playhead{display:none!important}
+#intro h2{color:#76f5d0}
+#intro h2::first-line{color:#fff8e9}
+#intro .heading-label{color:#76f5d0;letter-spacing:.13em}
+#intro .sponsor-logos-empty,#intro .learn-more{border:1px solid #ffffff40;border-radius:24px;padding:0 18px;min-height:40px}
+#intro .sponsor-logos-empty{background:#76f5d0;color:#102521;font-weight:bold}
+#intro .sponsor-logos-empty:hover{background:#fff8e9}
+#courses b,#courses a:hover{color:#76f5d0}
+.editor-dock .editor-dock-body{overflow:hidden;background:transparent!important}
+.editor-dock-viewport{background:transparent;border-radius:1cqw;box-shadow:0 0 0 140cqw #132225}
+.cat-slots{position:absolute;inset:68% 5% 6%;display:grid;grid-template-columns:repeat(6,1fr);gap:1.4cqw}
+.cat-slots a{display:grid;align-content:center;gap:1.1cqw;background:#1c3135;border:1px solid #ffffff24;border-radius:1cqw;text-align:center;color:#fff8e9;font:bold 1.7cqw monospace}
+.cat-slots a:before{content:"";margin:auto;width:3.2cqw;height:.65cqw;background:#76f5d0;border-radius:1cqw}
+.cat-slots a:nth-child(even):before{background:#ff896e}
+.cat-slots a{pointer-events:auto}.cat-slots a:hover,.cat-slots a:focus-visible{border-color:#76f5d0;background:#24504b}</style></head>
+<body data-template="home" class="blended-header transparent-header">
+  <div class="page">
+    <header id="site-header" class="layout-container text-ui ui-overlay">
+  <div id="site-header-content">
+    <h1 class="heading-logo header-logo">
+      <a href="/">
+        <svg viewBox="0 0 580 118" aria-label="Phát Study"><text x="15" y="90" font-size="101" fill="currentColor" font-family="Arial" font-style="italic" font-weight="900" letter-spacing="-6">phát<tspan font-weight="400">study</tspan><tspan fill="#ff504b">.</tspan></text></svg>        <span>Phát Study</span>
+      </a>
+      <label id="docs-versions" class="ui-select ui-input">
+        <select class="ui-input" name="docs-versions" aria-label="Anime.js versions">
+          <option value="/documentation">4.0.0</option>
+          <option value="/v3/documentation">3.2.2</option>
+          <option value="/v2/documentation">2.1.0</option>
+        </select>
+      </label>
+    </h1>
+    <nav id="site-menu">
+      <ul><li><a class="main-nav-link" href="https://github.com/PhatNT2k5/Study-Hub">GitHub</a></li><li><a id="animatorkit-link" class="ui-input ui-button ui-rainbow ui-compact" href="#courses">Môn học ↗</a></li></ul>
+    </nav>
+    <button id="toggle-site-menu" class="ui-input" title="Toggle site menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
+  <g fill="currentColor">
+    <rect width="16" height="1.5" x="4" y="8" rx=".75"/>
+    <rect width="16" height="1.5" x="4" y="14" rx=".75"/>
+  </g>
+</svg>
+</button>
+  </div>
+</header>
+    <docs-search style="display:none" hidden id="docs-search-container" class="ui-overlay" data-url="https://animejs.com/documentation/search">
+  <div id="docs-search-modal">
+    <div id="docs-search">
+      <div id="docs-search-bar" class="text-l">
+        <input id="docs-search-input" class="ui-input" placeholder="Search documentation..." spellcheck="false" value="" />
+        <button id="docs-close-search" class="ui-input" disabled title="Close search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M9.6 14.4 5.66 18.34M18.34 10.78A5.125 5.125 0 1 1 8.09 10.78 5.125 5.125 0 1 1 18.34 10.78Z"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.2 7.2 16.8 16.8M16.8 7.2 7.2 16.8"/>
+</svg>
+</button>
+      </div>
+      <div id="docs-search-filter" class="ui-segmented">
+                <button class="ui-input ui-button ui-compact text-ui is-active" value="all" aria-pressed="true">All</button>
+                <button class="ui-input ui-button ui-compact text-ui" value="api" aria-pressed="false">Engine</button>
+                <button class="ui-input ui-button ui-compact text-ui" value="editor" aria-pressed="false">Editor</button>
+              </div>
+      <div id="docs-search-results-container">
+        <div id="docs-search-results">    <a class="docs-search-result" data-color="0" title="Bắt đầu" href="#courses">
+    <h2 class="text-s">Bắt đầu</h2>
+    <p class="breadcrumb text-ui">Engine</p>
+  </a>
+    <a class="docs-search-result" data-color="0" title="Bắt đầu" href="#courses">
+    <h2 class="text-s">Bắt đầu</h2>
+    <p class="breadcrumb text-ui">Editor</p>
+  </a>
+    <a class="docs-search-result" data-color="2" title="Animation" href="#courses">
+    <h2 class="text-s">Animation</h2>
+    <p class="breadcrumb text-ui">Engine</p>
+  </a>
+    <a class="docs-search-result" data-color="6" title="Layout" href="#courses">
+    <h2 class="text-s">Layout</h2>
+    <p class="breadcrumb text-ui">Engine</p>
+  </a>
+    <a class="docs-search-result" data-color="3" title="Timeline" href="#courses">
+    <h2 class="text-s">Timeline</h2>
+    <p class="breadcrumb text-ui">Engine</p>
+  </a>
+    <a class="docs-search-result" data-color="8" title="onScroll" href="#courses">
+    <h2 class="text-s">onScroll</h2>
+    <p class="breadcrumb text-ui">Engine / Events</p>
+  </a>
+    <a class="docs-search-result" data-color="15" title="Three.js adapter" href="#courses">
+    <h2 class="text-s">Three.js adapter</h2>
+    <p class="breadcrumb text-ui">Engine / Adapters</p>
+  </a>
+    <a class="docs-search-result" data-color="1" title="Interface" href="#courses">
+    <h2 class="text-s">Interface</h2>
+    <p class="breadcrumb text-ui">Editor</p>
+  </a>
+    <a class="docs-search-result" data-color="2" title="Editing values" href="#courses">
+    <h2 class="text-s">Editing values</h2>
+    <p class="breadcrumb text-ui">Editor</p>
+  </a>
+    <a class="docs-search-result" data-color="3" title="Timeline editing" href="#courses">
+    <h2 class="text-s">Timeline editing</h2>
+    <p class="breadcrumb text-ui">Editor</p>
+  </a>
+    <a class="docs-search-result" data-color="4" title="Saving" href="#courses">
+    <h2 class="text-s">Saving</h2>
+    <p class="breadcrumb text-ui">Editor</p>
+  </a>
+    <a class="docs-search-result" data-color="5" title="AI coding agents" href="#courses">
+    <h2 class="text-s">AI coding agents</h2>
+    <p class="breadcrumb text-ui">Editor</p>
+  </a>
+</div>
+      </div>
+    </div>
+  </div>
+</docs-search>
+<main id="home" class="layout-page">
+  <section id="intro" data-chapter="intro" data-label="HEADING">
+    <div class="section section-gutter formatted-text">
+      <div class="section-content">
+        <div class="section-text section-centered">
+          <h2>Kho ôn tập <br>của Phát.</h2>
+          <p>Sáu môn học tại FPT. Chọn môn để ôn theo chương, luyện đề và thi thử.</p>
+          <div class="cluster gap-3">
+            <pre class="ui-command ui-compact"><code>Phát Study</code></pre>
+            <learn-more-button>
+  <button class="learn-more ui-input ui-button ui-outline text-ui ui-compact">Khám phá <span class="learn-more-arrows"><span class="learn-more-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.5 9.75 12 14.25 16.5 9.75"/>
+</svg>
+</span><span class="learn-more-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.5 9.75 12 14.25 16.5 9.75"/>
+</svg>
+</span></span></button>
+</learn-more-button>
+          </div>
+        </div>
+        <div class="heading-links">
+                    <div class="heading-sponsors formatted-text">
+            <h6 class="heading-label">Pocket Cat</h6>
+            <div class="sponsor-logos is-large" data-tier="platinum-sponsors">
+      <a class="sponsor sponsor-logos-empty text-ui" href="#courses">Chọn môn ↗</a>
+  </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-spacer"></div>
+    <div class="section-spacer"></div>
+  </section>
+
+  <section id="toolbox" class="section-container" data-scene="light" data-chapter="toolbox" data-label="TOOLBOX" data-enter-offset="-=135lvh" data-leave-offset="-=70lvh">
+    <div class="section-text section-centered formatted-text">
+      <h2>Sáu môn học.</h2>
+      <p>Cuộn để khám phá từng môn hoặc mở danh sách để vào học ngay.</p>
+    </div>
+    <div class="toolbox-actions card card-compact contour">
+      <div class="cols-2 gap-3">
+        <learn-more-button target="&#x23;clockwork">
+  <button class="learn-more ui-input ui-button ui-primary text-ui ui-compact">Xem từng môn <span class="learn-more-arrows"><span class="learn-more-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.5 9.75 12 14.25 16.5 9.75"/>
+</svg>
+</span><span class="learn-more-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.5 9.75 12 14.25 16.5 9.75"/>
+</svg>
+</span></span></button>
+</learn-more-button>
+        <a class="ui-input ui-button ui-primary ui-compact color-citrus text-ui" href="#courses">Chọn môn<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>
+</a>
+      </div>
+    </div>
+    <div class="section-spacer"></div>
+    <div class="section-spacer"></div>
+    <div class="section-spacer"></div>
+    <div class="section-spacer"></div>
+  </section>
+
+  <section id="features-gallery" data-label="FEATURES">
+            <section id="clockwork" class="section section-gutter feature-section formatted-text color-timeline" data-chapter="clockwork" data-demo="clockwork">
+      <div class="section-content">
+          <div class="section-text">
+            <div class="section-text-heading">
+              <h2>VNR202</h2>
+              <p>Lịch sử Đảng Cộng sản Việt Nam. Ôn theo chương, luyện đề và xây đảo kiến thức qua từng câu trả lời đúng.</p>
+            </div>
+            <ul class="feature-links">
+                            <li><a class="text-ui" href="https://vnr202-ontap-fpt.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Ôn VNR202 ngay</a></li>
+                            <li><a class="text-ui" href="#courses"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Danh sách môn</a></li>
+                            <li><a class="text-ui" href="#staggering"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Tiếp theo ↓</a></li>
+                          </ul>
+          </div>
+      </div>
+    </section>
+        <section id="staggering" class="section section-gutter feature-section formatted-text color-utils" data-chapter="staggering" data-demo="staggering">
+      <div class="section-content">
+          <div class="section-text">
+            <div class="section-text-heading">
+              <h2>HCM202</h2>
+              <p>Tư tưởng Hồ Chí Minh. Luyện trắc nghiệm từ 18 đề thi trong khu vườn pixel.</p>
+            </div>
+            <ul class="feature-links">
+                            <li><a class="text-ui" href="https://hcm202-ontap-psi.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Ôn HCM202 ngay</a></li>
+                            <li><a class="text-ui" href="#courses"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Danh sách môn</a></li>
+                            <li><a class="text-ui" href="#scroll"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Tiếp theo ↓</a></li>
+                          </ul>
+          </div>
+      </div>
+    </section>
+        <section id="scroll" class="section section-gutter feature-section formatted-text color-events" data-chapter="scroll" data-demo="scroll">
+      <div class="section-content">
+          <div class="section-text">
+            <div class="section-text-heading">
+              <h2>MLN122</h2>
+              <p>Kinh tế chính trị Mác – Lênin. Ôn từng chương và quay lại các câu đã làm sai.</p>
+            </div>
+            <ul class="feature-links">
+                            <li><a class="text-ui" href="https://mln122-on.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Ôn MLN122 ngay</a></li>
+                            <li><a class="text-ui" href="#courses"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Danh sách môn</a></li>
+                            <li><a class="text-ui" href="#layout"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Tiếp theo ↓</a></li>
+                          </ul>
+          </div>
+      </div>
+    </section>
+        <section id="layout" class="section section-gutter feature-section formatted-text color-layout" data-chapter="layout" data-demo="layout">
+      <div class="section-content">
+          <div class="section-text">
+            <div class="section-text-heading">
+              <h2>IMP302</h2>
+              <p>Xử lý ảnh. Học từng phần nhỏ và kiểm tra đáp án ngay sau mỗi câu.</p>
+            </div>
+            <ul class="feature-links">
+                            <li><a class="text-ui" href="https://imp302-fpt-ontap.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Ôn IMP302 ngay</a></li>
+                            <li><a class="text-ui" href="#courses"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Danh sách môn</a></li>
+                            <li><a class="text-ui" href="#text"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Tiếp theo ↓</a></li>
+                          </ul>
+          </div>
+      </div>
+    </section>
+        <section id="text" class="section section-gutter feature-section formatted-text color-text" data-chapter="text" data-demo="text">
+      <div class="section-content">
+          <div class="section-text">
+            <div class="section-text-heading">
+              <h2>REL301m</h2>
+              <p>Học tăng cường. Xem bài giảng có phụ đề tiếng Việt rồi luyện trắc nghiệm theo chương.</p>
+            </div>
+            <ul class="feature-links">
+                            <li><a class="text-ui" href="https://rel301m-fpt-on-tap.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Ôn REL301m ngay</a></li>
+                            <li><a class="text-ui" href="#courses"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Danh sách môn</a></li>
+                            <li><a class="text-ui" href="#svgUtils"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Tiếp theo ↓</a></li>
+                          </ul>
+          </div>
+      </div>
+    </section>
+        <section id="svgUtils" class="section section-gutter feature-section formatted-text color-svg" data-chapter="svgUtils" data-demo="svgUtils">
+      <div class="section-content">
+          <div class="section-text">
+            <div class="section-text-heading">
+              <h2>AID301c</h2>
+              <p>Luyện đề FE. Ôn 235 câu hỏi, làm đề theo kỳ hoặc thi thử có hẹn giờ.</p>
+            </div>
+            <ul class="feature-links">
+                            <li><a class="text-ui" href="https://aid301c-ontap.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Ôn AID301c ngay</a></li>
+                            <li><a class="text-ui" href="#courses"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Danh sách môn</a></li>
+                            <li><a class="text-ui" href="#adapter"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>Tiếp theo ↓</a></li>
+                          </ul>
+          </div>
+      </div>
+    </section>
+        <section id="adapter" class="section section-gutter feature-section formatted-text color-animation" data-chapter="adapter" data-demo="adapter">
+      <div class="section-content">
+          <div class="section-text">
+            <div class="section-text-heading">
+              <h2>Ôn lý luận</h2>
+              <p>Ba môn lý luận chính trị. Chọn môn bạn muốn luyện.</p>
+            </div>
+            <ul class="feature-links">
+                            <li><a class="text-ui" href="https://vnr202-ontap-fpt.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>VNR202</a></li>
+                            <li><a class="text-ui" href="https://hcm202-ontap-psi.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>HCM202</a></li>
+                            <li><a class="text-ui" href="https://mln122-on.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>MLN122</a></li>
+                          </ul>
+          </div>
+      </div>
+    </section>
+        <section id="responsive" class="section section-gutter feature-section formatted-text color-scope" data-chapter="responsive" data-demo="responsive">
+      <div class="section-content">
+          <div class="section-text">
+            <div class="section-text-heading">
+              <h2>Ôn chuyên ngành</h2>
+              <p>Chọn một trong ba môn để xem bài học và kiểm tra kiến thức.</p>
+            </div>
+            <ul class="feature-links">
+                            <li><a class="text-ui" href="https://imp302-fpt-ontap.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>IMP302</a></li>
+                            <li><a class="text-ui" href="https://rel301m-fpt-on-tap.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>REL301m</a></li>
+                            <li><a class="text-ui" href="https://aid301c-ontap.vercel.app/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>AID301c</a></li>
+                          </ul>
+          </div>
+      </div>
+    </section>
+      </section>
+  <div class="section-spacer"></div>
+    <section id="modules" class="section-container theme-light" data-chapter="modules" data-label="MODULES" data-enter-offset="-=24lvh" data-leave-offset="-=113lvh">
+    <section class="section section-gutter section-viewport fixed-section">
+      <div class="section-content">
+        <div class="section-text formatted-text">
+          <h2 class="text-xxl">Ôn theo <br>nhịp của bạn.</h2>
+          <p>Bắt đầu bằng một chương, luyện câu sai rồi thử sức với đề thi.</p>
+        </div>
+      </div>
+    </section>
+    <div class="section-spacer"></div>
+    <div class="section-spacer"></div>
+    <div class="section-spacer"></div>
+    <div class="section-spacer"></div>
+  </section>
+
+  <section id="sponsors" class="section section-gutter section-viewport formatted-text" data-chapter="sponsors" data-label="SPONSORS">
+    <div class="section-content">
+      <div class="section-text">
+        <h2>Kho ôn tập.</h2>
+        <p>Chọn mã môn để mở trực tiếp trang ôn tập.</p>
+        <div class="sponsor-tiers card"><a class="text-ui" href="https://vnr202-ontap-fpt.vercel.app/">VNR202 ↗</a><a class="text-ui" href="https://hcm202-ontap-psi.vercel.app/">HCM202 ↗</a><a class="text-ui" href="https://mln122-on.vercel.app/">MLN122 ↗</a><a class="text-ui" href="https://imp302-fpt-ontap.vercel.app/">IMP302 ↗</a><a class="text-ui" href="https://rel301m-fpt-on-tap.vercel.app/">REL301m ↗</a><a class="text-ui" href="https://aid301c-ontap.vercel.app/">AID301c ↗</a></div><ul class="feature-links">
+          <li><a class="text-ui" href="#courses"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>
+Chọn môn</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+    <div class="engine-rest"><div class="engine-track"><div id="engine"></div></div></div>
+
+  <section id="get-started" data-chapter="get-started">
+        <section class="section formatted-text start-band">
+  <div class="start-parts" aria-hidden="true">
+            <div class="start-parts-column">
+      <img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy">    </div>
+            <div class="start-parts-column is-falling">
+      <img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy">    </div>
+            <div class="start-parts-column">
+      <img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy">    </div>
+            <div class="start-parts-column is-falling">
+      <img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy">    </div>
+        <div class="start-parts-card"></div>    <div class="start-parts-column">
+      <img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy">    </div>
+            <div class="start-parts-column is-falling">
+      <img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy">    </div>
+            <div class="start-parts-column">
+      <img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy">    </div>
+            <div class="start-parts-column is-falling">
+      <img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy">    </div>
+      </div>
+  <div class="section-content section-content-xs">
+    <div class="start-card-parts is-above" aria-hidden="true"><img src="/cards/2.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/3.svg" width="302" height="171" alt="" loading="lazy"></div>
+    <div class="card card-inset contour start-card">
+      <a class="start-head card-head contour theme-dark" href="#courses"><img src="/cards/0.svg" alt="Phát Study" loading="lazy"><span>Bắt đầu<br>ôn tập.</span></a>
+            <h6 class="heading-label">Bắt đầu</h6>
+      <p>Kho học liệu của</p>
+      <pre><code>Phát Study</code></pre>
+      <p>Mở danh sách môn học hoặc xem dự án trên GitHub.</p>
+      <div class="cols gap-4">
+        <a class="ui-input ui-button ui-outline ui-width-full text-ui" href="#courses">Chọn môn<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>
+</a>
+        <a class="ui-input ui-button ui-primary color-citrus ui-width-full text-ui" href="https://github.com/PhatNT2k5/Study-Hub">GitHub<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-arrow">
+  <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.25 12H17M12.5 7.5 17 12 12.5 16.5"/>
+</svg>
+</a>
+      </div>
+        </div>
+    <div class="start-card-parts is-below" aria-hidden="true"><img src="/cards/4.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/5.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/0.svg" width="302" height="171" alt="" loading="lazy"><img src="/cards/1.svg" width="302" height="171" alt="" loading="lazy"></div>
+  </div>
+</section>
+  </section>
+
 <style>
-@font-face{font-family:Mono;src:url('/assets/fonts/IoskeleyMonoNL-Regular.woff2')}
-*{box-sizing:border-box}
-:root{--gold:#e2b578;--paper:#f5eddf;--muted:#b0aca4;--rule:#ffffff21;color-scheme:dark}
-body{margin:0;color:var(--paper);font:16px Arial,sans-serif;background:#10151d}
-button,a{font:inherit;color:inherit;background:none;cursor:pointer;border:none;text-decoration:none;padding:0;touch-action:manipulation}
-button:hover,a:hover{color:var(--gold)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
-main{position:fixed;inset:0;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 65% 38%,#253244 0%,#151d28 43%,#0c1119 90%)}
-main:before{content:"";position:absolute;inset:0;opacity:.064;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E")}
-header,footer{position:absolute;left:4.7%;right:4.7%;display:flex;align-items:center;justify-content:space-between;z-index:4}
-header{top:0;height:10%;border-bottom:1px solid var(--rule)}
-.logo{display:flex;align-items:center;gap:11px;font:bold 23px Georgia,serif;letter-spacing:-1px}
-.logo svg{width:34px;color:var(--gold)}
-nav{display:flex;align-items:center;gap:32px;font-size:14px}
-#contents{border:1px solid #ffffff40;border-radius:100px;padding:11px 19px;display:flex;align-items:center;gap:12px}
-#contents span{color:var(--gold);font-size:17px;line-height:1}
-canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y}
-#shadow{position:absolute;top:0;left:0;width:500px;height:600px;transform-origin:0 0;will-change:transform;filter:blur(25px);border-radius:50%;background:#000a}
-#intro{position:absolute;left:8%;top:49%;transform:translateY(-50%);width:37%;z-index:2;pointer-events:none}
-.eyebrow,footer,.count{font:12px Mono,monospace;letter-spacing:.1em;text-transform:uppercase}
-.eyebrow{color:var(--gold);display:flex;align-items:center;gap:12px}
-.eyebrow:before{content:'';width:36px;height:1px;background:currentColor}
-h1{font:normal min(7.1vw,12vh)/1.03 Georgia,'Times New Roman',serif;letter-spacing:-.055em;margin:25px 0}
-h1 em{color:var(--gold)}
-p{font-size:clamp(15px,1.25vw,20px);line-height:1.6;color:#c2c6cb;max-width:21em;margin:0 0 30px}
-#open{pointer-events:auto;background:var(--paper);color:#172131;border-radius:30px;font-size:15px;padding:16px 24px;font-weight:600;transition:background .2s}
-#open:hover{background:var(--gold)}
-#open span{margin-left:24px}
-footer{bottom:0;height:10%;border-top:1px solid var(--rule);color:var(--muted)}
-#status{color:var(--gold)}
-#progress{position:absolute;left:0;top:-1px;height:1px;width:100%;transform-origin:left;background:var(--gold)}
-#controls{display:flex;align-items:center;gap:14px}
-#controls button,dialog button{border:1px solid #ffffff45;border-radius:50%;width:42px;height:42px;font:22px Arial}
-button:disabled{opacity:.25;cursor:default}
-#go{position:absolute;z-index:3;border-radius:100px}
-#go:hover{box-shadow:0 0 0 3px #bb824e88}
-#hint{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
-#hint span{display:inline-block;color:var(--gold);animation:bob 2s infinite}
-@keyframes bob{50%{transform:translateY(4px)}}
-body:has(dialog[open]){overflow:hidden}dialog{width:min(530px,94vw);background:#182330;color:var(--paper);padding:28px;border:1px solid #ffffff38;border-radius:18px}
-dialog::backdrop{background:#080d16b8;backdrop-filter:blur(9px)}
-dialog h2{font:38px Georgia;margin:0 0 24px}
-dialog button{float:right}
-dialog a{display:flex;gap:14px;padding:18px 0;border-top:1px solid var(--rule);align-items:center;font-size:15px;line-height:1.45}
-dialog b{font:14px Mono,monospace;min-width:78px;color:var(--gold)}
-dialog a:after{content:"→";margin-left:auto}
-@media(max-width:760px),(max-aspect-ratio: 1/1){
-#intro{top:13%;left:5%;width:90%;text-align:center;transform:none}
-#intro .eyebrow,#intro p,nav>a,#hint{display:none}
-h1{font-size:min(9vw,5.3svh);margin:0 0 12px}h1 br{display:none}
-#open{padding:10px 18px;font-size:14px}
-#contents{padding:9px 14px}.logo{font-size:20px}
-footer{font-size:11px}#controls button{width:36px;height:36px}
-}
-@media(max-height:540px){#intro p,.eyebrow,#hint{display:none}header,footer{height:13%}h1{margin:12px 0}#open,#contents{padding:9px 16px}#controls button{height:32px;width:32px}}
-@media(prefers-reduced-motion:reduce){#hint span{animation:none}}
+  body { --dock-image: url(/media/pages/home/9023143e7c-1796143673/editor-phone.webp); --dock-ratio: 0.8390625; --dock-viewport: 0% 0% 45.4688% 0%; --dock-playhead: 59.5313% 4.8417% 0% 5.0279%; --dock-time: 55.625% 46.0428% 41.0938% 45.0652%; --dock-time-font: 500 2.0484cqw/1.9091 monospace; --dock-time-color: oklab(0.771823 -0.134241 0.125307); }
+  @media (min-width: 900px) { body { --dock-image: url(/media/pages/home/f9df5389a9-1796143673/editor.webp); --dock-ratio: 1.74732552216; --dock-viewport: 0% 20.9184% 40% 20.9184%; --dock-playhead: 64.0764% 22.8134% 0% 22.3761%; --dock-time: 60.8917% 59.785% 36.4331% 36.7347%; --dock-time-font: 500 0.8017cqw/1.9091 monospace; --dock-time-color: oklab(0.771823 -0.134241 0.125307); } }
 </style>
-</head>
-<body>
-<main>
-<header><a class="logo" href="#cover"><svg viewBox="0 0 40 36" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 31C14 26 10 25 2 25V9Q13 9 20 16Q27 9 38 9V25Q27 25 20 31V16M2 29Q11 29 20 34Q29 29 38 29"/><path fill="currentColor" d="M20 1l1.5 5L26 7l-4.5 1.5L20 13l-1.5-4.5L14 7l4.5-1z"/></svg>Phát Study</a>
-<nav><a href="https://github.com/PhatNT2k5/Study-Hub" target="_blank" rel="noopener">GitHub ↗</a><button id="contents"><span>☰</span>Mục lục</button></nav></header>
-<div id="shadow"></div><canvas aria-hidden="true"></canvas>
-<section id="intro"><div class="eyebrow">FPT University &nbsp; / &nbsp; 06 môn học</div><h1>Sổ ôn tập<br> <em>của Phát.</em></h1><p>Lật từng trang để xem nội dung ôn tập, luyện câu hỏi và làm đề thi thử.</p><button id="open">Mở sách <span>→</span></button></section>
-<a id="go" hidden target="_blank" rel="noopener"></a>
-<footer><div id="progress"></div><div aria-live="polite" id="status">Trang bìa</div><div id="hint">Cuộn để mở sách <span>↓</span></div><div id="controls"><button id="prev" aria-label="Trang trước">←</button><button id="next" aria-label="Trang tiếp">→</button></div></footer>
+<div class="editor-dock editor-heading-window">
+  <div class="contour editor-window">
+    <header class="editor-window-bar" aria-hidden="true">
+      <i class="editor-window-dots"></i>
+      <div class="ui-joined editor-url-bar">
+  <span class="ui-input ui-button ui-icon-button ui-shade ui-compact"><svg class="icon" width="17" height="17" viewBox="0 0 17 17"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M4 6h9M4 8.5h9M4 11h5.5"></path></g></svg>
+</span>
+  <span class="ui-input ui-button ui-shade ui-compact editor-url">Phát Study / FPT</span>
+    <span class="ui-input ui-button ui-icon-button ui-shade ui-compact"><svg class="icon" width="17" height="17" viewBox="0 0 17 17"><g fill="none" stroke="none" transform="translate(-187 -187)"><g stroke-width="1" fill-rule="evenodd" transform="translate(191, 190.5)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline stroke-width="1.25" points="9.25 9.2481578e-14 9.25 3.5 5.75 3.5"></polyline><path d="M8.74355535,6.50109191 C8.12549254,8.24831007 6.45892019,9.5 4.5,9.5 C2.01471863,9.5 0,7.48528137 0,5 C0,2.51471863 2.01471863,0.5 4.5,0.5 C6.06042358,0.5 7.43534395,1.29423364 8.24256,2.50049981" stroke-width="1.25"></path></g></g></svg>
+</span>
+  </div>
+    </header>
+    <div class="editor-dock-body">
+      <div class="editor-dock-viewport theme-light">
+        <ul class="toolbox-labels-left text-ui"></ul>
+        <ul class="toolbox-labels-right text-ui"></ul>
+      </div>
+      <div class="cat-slots"><a href="https://vnr202-ontap-fpt.vercel.app/">VNR202</a><a href="https://hcm202-ontap-psi.vercel.app/">HCM202</a><a href="https://mln122-on.vercel.app/">MLN122</a><a href="https://imp302-fpt-ontap.vercel.app/">IMP302</a><a href="https://rel301m-fpt-on-tap.vercel.app/">REL301m</a><a href="https://aid301c-ontap.vercel.app/">AID301c</a></div>
+      <i class="editor-dock-playhead"></i>
+      <span class="editor-dock-time" aria-hidden="true">0</span>
+    </div>
+  </div>
+</div>
+  <div class="sub-nav">
+    <div class="home-progress-card card card-compact">
+      <div class="scroll-bar">
+        <div class="scroll-cursor"></div>
+        <div class="scroll-cursor-ghost scroll-cursor"></div>
+      </div>
+    </div>
+<pre class="card card-compact" data-card="text"><code>REL301m
+
+Ôn REL301m ngay
+Danh sách môn
+Tiếp theo ↓</code></pre>
+<pre class="card card-compact" data-card="svgUtils"><code>AID301c
+
+Ôn AID301c ngay
+Danh sách môn
+Tiếp theo ↓</code></pre>
+<pre class="card card-compact" data-card="scroll"><code>MLN122
+
+Ôn MLN122 ngay
+Danh sách môn
+Tiếp theo ↓</code></pre>
+<pre class="card card-compact" data-card="staggering"><code>HCM202
+
+Ôn HCM202 ngay
+Danh sách môn
+Tiếp theo ↓</code></pre>
+<pre class="card card-compact" data-card="adapter"><code>Ôn lý luận
+
+VNR202
+HCM202
+MLN122</code></pre>
+<pre class="card card-compact" data-card="layout"><code>IMP302
+
+Ôn IMP302 ngay
+Danh sách môn
+Tiếp theo ↓</code></pre>
+<pre class="card card-compact" data-card="clockwork"><code>VNR202
+
+Ôn VNR202 ngay
+Danh sách môn
+Tiếp theo ↓</code></pre>
+<pre class="card card-compact" data-card="responsive"><code>Ôn chuyên ngành
+
+IMP302
+REL301m
+AID301c</code></pre>
+    <div class="card card-compact formatted-text" data-card="modules" data-enter-offset="-=82lvh" data-leave-offset="-=188lvh">
+      <div class="box-heading">
+        <h3 class="title-tight">Lịch ôn gợi ý</h3>
+        <div class="modules-bundle-size"><span class="size">60</span> phút</div>
+      </div>
+            <div class="modules-sizes-chart chart">
+        <div data-size="2" class="chart-bar module-timer color-timer"></div>
+        <div data-size="8" class="chart-bar module-animation color-animation"></div>
+        <div data-size="3" class="chart-bar module-timeline color-timeline"></div>
+        <div data-size="1" class="chart-bar module-animatable color-animatable"></div>
+        <div data-size="5" class="chart-bar module-draggable color-draggable"></div>
+        <div data-size="6" class="chart-bar module-layout color-layout"></div>
+        <div data-size="1" class="chart-bar module-scope color-scope"></div>
+        <div data-size="4" class="chart-bar module-scroll color-events"></div>
+        <div data-size="2" class="chart-bar module-svg color-svg"></div>
+        <div data-size="6" class="chart-bar module-text color-text"></div>
+        <div data-size="2" class="chart-bar module-utils color-utils"></div>
+        <div data-size="2" class="chart-bar module-stagger color-utils"></div>
+        <div data-size="1" class="chart-bar module-easings color-easings"></div>
+        <div data-size="1" class="chart-bar module-spring color-easings"></div>
+        <div data-size="5" class="chart-bar module-waapi color-waapi"></div>
+        <div data-size="6" class="chart-bar module-engine color-engine"></div>
+        <div data-size="5" class="chart-bar module-adapters color-adapters"></div>
+      </div>
+      <ul class="modules-list">
+        <li><span class="label-dot color-timer"></span>Đọc đề <span class="size">2 phút</span></li>
+        <li><span class="label-dot color-animation"></span>Ôn lý thuyết <span class="size">8 phút</span></li>
+        <li><span class="label-dot color-timeline"></span>Ghi ý chính <span class="size">3 phút</span></li>
+        <li><span class="label-dot color-animatable"></span>Nghỉ ngắn <span class="size">1 phút</span></li>
+        <li><span class="label-dot color-draggable"></span>Làm câu dễ <span class="size">5 phút</span></li>
+        <li><span class="label-dot color-layout"></span>Làm câu khó <span class="size">6 phút</span></li>
+        <li><span class="label-dot color-scope"></span>Đánh dấu <span class="size">1 phút</span></li>
+        <li><span class="label-dot color-events"></span>Xem đáp án <span class="size">4 phút</span></li>
+        <li><span class="label-dot color-svg"></span>Tìm lỗi <span class="size">2 phút</span></li>
+        <li><span class="label-dot color-text"></span>Ôn câu sai <span class="size">6 phút</span></li>
+        <li><span class="label-dot color-utils"></span>Ghi chú <span class="size">2 phút</span></li>
+        <li><span class="label-dot color-utils"></span>Nhắc lại <span class="size">2 phút</span></li>
+        <li><span class="label-dot color-easings"></span>Nghỉ ngắn <span class="size">1 phút</span></li>
+        <li><span class="label-dot color-easings"></span>Đổi chủ đề <span class="size">1 phút</span></li>
+        <li><span class="label-dot color-waapi"></span>Tự kiểm tra <span class="size">5 phút</span></li>
+        <li><span class="label-dot color-engine"></span>Làm lại <span class="size">6 phút</span></li>
+        <li><span class="label-dot color-adapters"></span>Tổng kết <span class="size">5 phút</span></li>
+      </ul>
+    </div>
+    <div class="card card-compact formatted-text" data-card="sponsors" data-enter-offset="-=50lvh" data-leave-offset="-=50lvh">
+      <funding-level path="github-sponsors"></funding-level>
+    </div>
+  </div>
+  <footer id="site-footer" class="layout-container text-ui" data-color="fg">
+  <div id="site-footer-content"><div class="footer-row"><a href="#courses">Phát Study · Môn học ↗</a><a href="https://github.com/PhatNT2k5/Study-Hub">GitHub ↗</a><a href="https://animejs.com/">Animation by Anime.js ↗</a></div></div></footer>
 </main>
-<dialog aria-labelledby="heading"><button aria-label="Đóng">×</button><h2 id="heading">Mục lục</h2></dialog>
-<script type="module" src="/folio.js"></script></body></html>
+  </div>
+<dialog id="courses"><form method="dialog">CHỌN MÔN HỌC<button aria-label="Đóng">×</button></form><a href="https://vnr202-ontap-fpt.vercel.app/"><b>VNR202</b>Lịch sử Đảng Cộng sản Việt Nam ↗</a><a href="https://hcm202-ontap-psi.vercel.app/"><b>HCM202</b>Tư tưởng Hồ Chí Minh ↗</a><a href="https://mln122-on.vercel.app/"><b>MLN122</b>Kinh tế chính trị Mác – Lênin ↗</a><a href="https://imp302-fpt-ontap.vercel.app/"><b>IMP302</b>Xử lý ảnh ↗</a><a href="https://rel301m-fpt-on-tap.vercel.app/"><b>REL301m</b>Học tăng cường ↗</a><a href="https://aid301c-ontap.vercel.app/"><b>AID301c</b>Luyện đề FE ↗</a></dialog><script>
+const terms={waapi:'VNR202',timeline:'HCM202',stagger:'MLN122',svg:'IMP302',spring:'REL301m',animation:'AID301c',timer:'Thi thử',easings:'Ôn tập',draggable:'Câu hỏi',scroll:'Chương',scope:'Đề thi'}
+const labelObserver=new MutationObserver(()=>{
+ const labels=document.querySelectorAll('.module-label-text,.toolbox-labels-left li,.toolbox-labels-right li')
+ for(const el of labels){
+  const key=el.textContent.trim().toLowerCase()
+  if(Object.hasOwn(terms,key)) el.textContent=terms[key]
+ }
+ if(labels.length>=22)labelObserver.disconnect()
+})
+labelObserver.observe(document.body,{childList:true,subtree:true})
+document.addEventListener("keydown",e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key==="k"){e.preventDefault();e.stopImmediatePropagation();document.getElementById("courses").showModal()}
+},true)
+document.addEventListener("click",e=>{
+ const a=e.target.closest('a[href="#courses"]')
+ if(a){e.preventDefault();e.stopImmediatePropagation();document.getElementById("courses").showModal()}
+},true)
+</script><script type="module">import "/assets/js/home.js"</script></body>
+</html>
