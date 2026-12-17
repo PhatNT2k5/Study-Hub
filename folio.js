@@ -89,7 +89,7 @@ let position=0,step=0,spacing=1,ready=false
 function draw(p){
  if(gl)gl.clear(gl.COLOR_BUFFER_BIT)
  else ctx.clearRect(0,0,canvas.width,canvas.height)
- const page=Math.min(5,Math.floor(p)),turn=(p-page)*.72+.28*smooth(p-page),opened=smooth(p),shut=1-opened
+ const page=Math.floor(p),turn=(p-page)*.55+.45*smooth(p-page),opened=smooth(p),shut=1-opened
  const size=(small?Math.min(w*.84,h*.531):Math.min(w*.381,h*.556))
  const width=size*(1-shut*(small?.25:.09)),height=width*1.3
  const spine=small?w*.5-width*.5:w*.5+shut*(w*.195-width*.5)
@@ -112,10 +112,12 @@ function draw(p){
  if(p>=1&&!small)bottom(-1,leftDepth)
  bottom(1,rightDepth)
  const shadowRight=page<6?sin(turn*PI):0
+ const curl=t=>.019*sin(PI*t)-.016*sin(2*PI*t)
+ let buttonPoint=(u,v)=>project(u,(v-.5)*1.3,curl(u))
  const leaf=(side,index,shade=0)=>{
   const art=texture(side<0?'left':'right',index)
   surface(art,(t,v)=>{
-   const z=.019*sin(PI*t)-.016*sin(2*PI*t)
+   const z=curl(t)
    return project(side*t,(v-.5)*1.3,z,1-.07*Math.exp(-t*12)-shade*.27*Math.exp(-t*2.6))
   },side<0)
  }
@@ -133,7 +135,17 @@ function draw(p){
     const angle=PI*turn+(rigid?0:f*(.74*cos(PI*u)+.17*(v-.5)*sin(PI*u)))
     if(k){x+=cos(angle)/segments;z+=sin(angle)/segments}
     const light=1-(rigid?.18:.30)*f*(.5+.5*sin(angle+u*PI))
-    verts[k*2+v]=[x,(v-.5)*1.3,z,light]
+    const resting=rigid?turn:1-f
+    verts[k*2+v]=[x,(v-.5)*1.3,z+resting*curl(u),light-.07*resting*Math.exp(-u*12)]
+   }
+  }
+  // Keep the link attached to the printed button even when the sheet is paused.
+  if(!rigid&&turn<.5){
+   buttonPoint=(u,v)=>{
+    const k=Math.floor(u*segments),r=u*segments-k
+    const a=verts[k*2],b=verts[k*2+1],c=verts[k*2+2],d=verts[k*2+3]
+    const mix=j=>(a[j]*(1-v)+b[j]*v)*(1-r)+(c[j]*(1-v)+d[j]*v)*r
+    return project(mix(0),mix(1),mix(2))
    }
   }
   const back=turn>.5
@@ -154,92 +166,84 @@ function draw(p){
  intro.style.opacity=fade;intro.inert=!fade;intro.style.visibility=fade?'visible':'hidden'
  intro.style.translate=(-Math.min(1,p)*80)+'px 0'
  shadow.style.transform='translate3d('+(spine-opened*width)+'px,'+(center-height*.39)+'px,0) scale('+width*(1+opened)/500+','+height*.95/600+')'
- step=Math.round(p)
- const settled=Math.abs(p-step)<.01
- go.hidden=!step||!settled
+ step=page===0&&turn>.42?1:Math.round(p)
+ go.hidden=!step
  if(!go.hidden){
   const i=step-1
   go.href=url(i);go.setAttribute('aria-description',courses[i][1].replace('|',' ')+'. '+courses[i][2]);go.setAttribute('aria-label','Ôn '+courses[i][0]+' ngay')
-  Object.assign(go.style,{left:spine+.11*width+'px',top:center+height*(762/H-.5)+'px',width:width*474/W+'px',height:height*103/H+'px'})
+  const a=buttonPoint(88/W,762/H),b=buttonPoint(562/W,762/H)
+  const c=buttonPoint(88/W,865/H),d=buttonPoint(562/W,865/H)
+  const left=Math.max(spine,Math.min(a[0],c[0])),top=Math.min(a[1],b[1])
+  const right=Math.max(b[0],d[0]),bottom=Math.max(c[1],d[1])
+  go.hidden=right-left<24
+  Object.assign(go.style,{left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px'})
  }
  const label=step?pad(step)+' / 06  ·  '+courses[step-1][0]:'Trang bìa'
  if($('#status').textContent!==label)$('#status').textContent=label
  $('#progress').style.transform='scaleX('+p/6+')'
  if(hint.dataset.step!=step){hint.dataset.step=step;hint.innerHTML=step===6?'Cuộn lên để xem lại <span>↑</span>':step?'Cuộn để lật trang <span>↓</span>':'Cuộn để mở sách <span>↓</span>'}
- $('#prev').disabled=!step;$('#next').disabled=step===6
+ $('#prev').disabled=p===0;$('#next').disabled=p===6
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-// One critically damped motion for scrolling, settling and button navigation.
-// Keep the current velocity when input changes or the scroll direction reverses.
-let raf=0,previous=0,timer,anchor=0,target=0,velocity=0,settling=true
+// Manual scrolling owns the fractional page position. Only explicit navigation
+// requests a whole page. No scroll-end timer or rounding on release.
+const screensPerTurn=3.25
 const bounded=n=>Math.max(0,Math.min(6,n))
+const progress=()=>bounded(scrollY/spacing)
+let raf=0,previous=0,jump=null
 function tick(now){
- const dt=Math.max(.001,Math.min(.05,(now-previous)/1000))
- previous=now
- const gap=position-target
- const omega=settling?11:17
- const decay=Math.exp(-omega*dt),v=velocity+omega*gap
- let x=(gap+v*dt)*decay
- velocity=(velocity-omega*v*dt)*decay
- if(reduced.matches||Math.abs(x)<.00055&&Math.abs(velocity)<.016||gap*x<0){
-  x=0;velocity=0
- }
- if(Math.abs(x-gap)>dt*3.8){
-  velocity=Math.sign(x-gap)*3.8
-  x=gap+velocity*dt
- }
- position=bounded(target+x)
- draw(position)
- if(x!==0){raf=requestAnimationFrame(tick);return}
  raf=0
- if(settling){
-  anchor=target
-  lastNative=target
-  if(Math.abs(scrollY-target*spacing)>.5){writing=target;scrollTo(0,target*spacing)}
+ const dt=Math.max(1,Math.min(60,now-previous))
+ previous=now
+ if(jump){
+  const t=clamp((now-jump.start)/jump.duration)
+  position=jump.from+(jump.to-jump.from)*smooth(t)
+  scrollTo(0,Math.round(position*spacing))
+  if(t===1)jump=null
+ }else{
+  const target=progress()
+  // Filter discrete wheel deltas without changing the destination.
+  position+=(target-position)*(reduced.matches?1:1-Math.exp(-dt/42))
+  if(Math.abs(position-target)*spacing<.35)position=target
  }
+ draw(position)
+ if(jump||position!==progress())wake()
 }
-function wake(){if(ready&&!raf){previous=performance.now()-8;raf=requestAnimationFrame(tick)}}
+function wake(){
+ if(!ready||raf)return
+ if(performance.now()-previous>90)previous=performance.now()-12
+ raf=requestAnimationFrame(tick)
+}
+function cancelJump(){
+ if(!jump)return
+ jump=null
+ wake()
+}
 function turnTo(n){
- clearTimeout(timer)
- target=bounded(n);settling=true;wake()
+ const to=bounded(n)
+ if(reduced.matches||position===to){
+  jump=null;scrollTo(0,to*spacing);wake();return
+ }
+ jump={from:position,to,start:performance.now(),duration:Math.min(2400,280+Math.abs(to-position)*620)}
+ wake()
 }
 function resize(){
- const current=ready?Math.round(target):0
- clearTimeout(timer);velocity=0;settling=true;target=current;w=innerWidth;h=innerHeight;small=w<=760||w<=h
+ const current=ready?progress():0
+ jump=null;w=innerWidth;h=innerHeight;small=w<=760||w<=h
  dpr=Math.min(2,devicePixelRatio,1920/Math.max(w,h))
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
  if(gl){gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(viewport,w,h)}
- spacing=Math.round(Math.max(390,h*.77))
+ spacing=Math.round(Math.max(1200,h*screensPerTurn))
  document.body.style.height=(6*spacing+h)+'px'
- lastNative=writing=anchor=position=current;scrollTo(0,spacing*current)
+ position=current;scrollTo(0,Math.round(spacing*current))
  if(ready)draw(current)
 }
-let lastNative=0,writing=-1
-function follow(n){
- clearTimeout(timer)
- const delta=n-lastNative
- lastNative=n
- if(settling)anchor=Math.round(position)
- const base=settling?position:target
- target=bounded(base+delta)
- settling=false
- wake()
- timer=setTimeout(()=>{
-  const d=target-anchor
-  // A short wheel notch should complete a turn without pausing first.
-  const dest=Math.abs(d)>.04&&Math.abs(d)<1&&d*delta>0
-   ? anchor+Math.sign(d) : Math.round(target)
-  turnTo(dest)
- },65)
+for(const name of ['wheel','touchstart','pointerdown'])window.addEventListener(name,cancelJump,{passive:true})
+window.addEventListener('scroll',wake,{passive:true})
+function move(dir){
+ const at=jump?.to??progress()
+ turnTo(dir>0?Math.floor(at)+1:Math.ceil(at)-1)
 }
-window.addEventListener('scroll',()=>{
- if(!ready||dialog.open)return
- const value=bounded(scrollY/spacing)
- if(Math.abs(value-writing)<.0015){writing=-1;lastNative=value;return}
- writing=-1
- follow(value)
-},{passive:true})
-function move(dir){turnTo((settling?target:step)+dir)}
 $('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1)
 $('#open').onclick=()=>turnTo(1)
 $('.logo').onclick=e=>{e.preventDefault();turnTo(0)}
@@ -252,7 +256,8 @@ courses.forEach(([code,title],i)=>{
 })
 window.addEventListener('keydown',e=>{
  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
- const dir={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1,PageUp:-1,PageDown:1,Home:-8,End:8}[e.key]
+ if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))cancelJump()
+ const dir={ArrowLeft:-1,ArrowRight:1}[e.key]
  if(dir){e.preventDefault();if(!e.repeat)move(dir)}
 })
 canvas.onclick=e=>{if(!step)turnTo(1);else move(e.clientX<w*(small?.28:.5)?-1:1)}
