@@ -89,7 +89,7 @@ let position=0,step=0,spacing=1,ready=false
 function draw(p){
  if(gl)gl.clear(gl.COLOR_BUFFER_BIT)
  else ctx.clearRect(0,0,canvas.width,canvas.height)
- const page=Math.floor(p),turn=(p-page)*.55+.45*smooth(p-page),opened=smooth(p),shut=1-opened
+ const page=Math.floor(p),turn=(p-page)*.76+.24*smooth(p-page),opened=smooth(p),shut=1-opened
  const size=(small?Math.min(w*.84,h*.531):Math.min(w*.381,h*.556))
  const width=size*(1-shut*(small?.25:.09)),height=width*1.3
  const spine=small?w*.5-width*.5:w*.5+shut*(w*.195-width*.5)
@@ -127,15 +127,19 @@ function draw(p){
  else if(turn<1){
   const rigid=page===0,f=sin(turn*PI)
   // Integrate the tangent from the spine to the fore-edge to keep paper length constant.
-  const segments=rigid?(gl?24:112):56,verts=[]
+  const segments=rigid?(gl?24:112):(gl?96:72),verts=[]
   for(let v=0;v<=1;v++){
-   let x=0,z=rigid?.022:.002
+   let x=0,z=rigid?.022*(1-turn):0
    for(let k=0;k<=segments;k++){
     const u=k/segments
-    const angle=PI*turn+(rigid?0:f*(.74*cos(PI*u)+.17*(v-.5)*sin(PI*u)))
+    // The lower corner leads, then the bend travels towards the tip.
+    const mid=(k-.5)/segments
+    const bend=.52*cos(PI*mid)+.13*sin(2*PI*(mid-turn))
+    const twist=.26*(v-.5)*sin(PI*mid)
+    const angle=PI*turn+(rigid?0:f*(bend+twist))
     if(k){x+=cos(angle)/segments;z+=sin(angle)/segments}
     const light=1-(rigid?.18:.30)*f*(.5+.5*sin(angle+u*PI))
-    const resting=rigid?turn:1-f
+    const resting=rigid?smooth(turn):1-f
     verts[k*2+v]=[x,(v-.5)*1.3,z+resting*curl(u),light-.07*resting*Math.exp(-u*12)]
    }
   }
@@ -190,36 +194,57 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const screensPerTurn=3.25
 const bounded=n=>Math.max(0,Math.min(6,n))
 const progress=()=>bounded(scrollY/spacing)
-let raf=0,previous=0,jump=null
+// Give each wheel increment a finite velocity curve. Overlapping increments
+// add together instead of restarting an ease on every scroll event.
+let raf=0,jump=null,requested=0,direction=0,direct=false
+const increments=[]
+function resetMotion(at){
+ increments.length=0
+ requested=at
+ direction=0
+}
+function sample(now){
+ const to=progress()
+ if(reduced.matches){resetMotion(to);return to}
+ if(to!==requested){
+  const delta=to-requested,sign=Math.sign(delta)
+  // On a reversal discard the outstanding travel from the previous direction.
+  if(direction&&direction!==sign)resetMotion(position)
+  const distance=to-requested
+  const duration=direct?60:80+138*smooth((Math.abs(delta*spacing)-3)/25)
+  increments.push({distance,start:now-9,duration})
+  direction=sign;requested=to
+ }
+ let remaining=0
+ for(let i=increments.length-1;i>=0;i--){
+  const inc=increments[i],t=clamp((now-inc.start)/inc.duration)
+  if(t>=1){increments.splice(i,1);continue}
+  // Integrate a raised cosine. Both ends have zero speed and acceleration.
+  remaining+=inc.distance*(1-t+sin(2*PI*t)/(2*PI))
+ }
+ return bounded(to-remaining)
+}
 function tick(now){
  raf=0
- const dt=Math.max(1,Math.min(60,now-previous))
- previous=now
  if(jump){
   const t=clamp((now-jump.start)/jump.duration)
   position=jump.from+(jump.to-jump.from)*smooth(t)
   scrollTo(0,Math.round(position*spacing))
-  if(t===1)jump=null
- }else{
-  const target=progress()
-  // Filter discrete wheel deltas without changing the destination.
-  position+=(target-position)*(reduced.matches?1:1-Math.exp(-dt/42))
-  if(Math.abs(position-target)*spacing<.35)position=target
- }
+  if(t===1){jump=null;resetMotion(position)}
+ }else position=sample(now)
  draw(position)
- if(jump||position!==progress())wake()
+ if(jump||increments.length||position!==progress())wake()
 }
 function wake(){
- if(!ready||raf)return
- if(performance.now()-previous>90)previous=performance.now()-12
- raf=requestAnimationFrame(tick)
+ if(ready&&!raf)raf=requestAnimationFrame(tick)
 }
 function cancelJump(){
  if(!jump)return
- jump=null
+ jump=null;resetMotion(position)
  wake()
 }
 function turnTo(n){
+ resetMotion(position)
  const to=bounded(n)
  if(reduced.matches||position===to){
   jump=null;scrollTo(0,to*spacing);wake();return
@@ -235,10 +260,14 @@ function resize(){
  if(gl){gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(viewport,w,h)}
  spacing=Math.round(Math.max(1200,h*screensPerTurn))
  document.body.style.height=(6*spacing+h)+'px'
- position=current;scrollTo(0,Math.round(spacing*current))
+ position=current;resetMotion(current);scrollTo(0,Math.round(spacing*current))
  if(ready)draw(current)
 }
-for(const name of ['wheel','touchstart','pointerdown'])window.addEventListener(name,cancelJump,{passive:true})
+for(const name of ['wheel','touchstart','pointerdown'])window.addEventListener(name,e=>{
+ direct=e.type!=='wheel'
+ cancelJump()
+},{passive:true})
+window.addEventListener('pointerup',()=>{direct=false},{passive:true})
 window.addEventListener('scroll',wake,{passive:true})
 function move(dir){
  const at=jump?.to??progress()
