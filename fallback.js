@@ -66,7 +66,7 @@ export class Software {
         const dz=((v[b+2]-v[a+2])*ey-(v[c+2]-v[a+2])*dy)/area
         const nx=n[a],ny=n[a+1],nz=n[a+2]
         const light=((M[1]*nx+M[5]*ny+M[9]*nz)*.75+(M[2]*nx+M[6]*ny+M[10]*nz)*.56-(M[0]*nx+M[4]*ny+M[8]*nz)*.34)*inv
-        const l=key==="eyes"?255:Math.min(244,123+156*Math.max(0,light)),spec=light>.94?10:0
+        const l=Math.min(244,123+156*Math.max(0,light)),spec=light>.94?10:0
         const color=0xff000000|(colors[a]*l+spec)|((colors[a+1]*l+spec)<<8)|((colors[a+2]*l+spec)<<16)
         if(v[a+1]>v[b+1]){let t=a;a=b;b=t}
         if(v[b+1]>v[c+1]){let t=b;b=c;c=t}
